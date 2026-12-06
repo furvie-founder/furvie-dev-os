@@ -1,0 +1,202 @@
+# Development agent kit — v0.6
+
+One development process for every coding project: **agents (roles) use skills, an orchestrator
+runs workflows, the human approves every gate.**
+
+Interactive guide: open `.agent/workflow.html` in a browser.
+
+## Naming rules
+
+- **Workflows** are kinds of work: `feature`, `bugfix`.
+- **Stages** are steps inside a workflow: `intake`, `spec`, `grill-spec`, `tech-design`, `plan`, `build`, `verify`.
+- **Agents** are roles, named as nouns: who does the work.
+- **Skills** are actions, named verb-first: what gets done.
+- **Files** are named after what they contain.
+
+## Workflows
+
+```
+feature:  intake ✋ (input → intake → iteration doc + strategic outcome)
+          → spec ✋ (capabilities, intent specs, risk gates) → grill-spec ✋ (locks spec)
+          → tech-design* → [review-tech-design**] → approval ✋ (locks tech design)
+          → plan ✋ → build (task loop) → verify ✋ (ACs + risk gates)
+
+bugfix:   intake ✋ (input → intake) → bugfix spec ✋ → grill-spec ✋ (locks spec)
+          → tech-design* → [review-tech-design**] → approval ✋ (locks tech design)
+          → plan ✋ (first task: failing repro test) → build (task loop) → verify ✋
+```
+
+✋ = stops for your approval.
+\* Only when the iteration touches architecture: database (tables, fields, migrations), backend
+structure (new module, controller, service), API (endpoints, contracts), integrations,
+background jobs, or auth/roles/permissions. Not UI. The orchestrator asks you at the grill-spec
+gate; "no" skips the stage.
+\*\* The AI review runs only for BIG changes. Your approval always happens.
+
+| Size | Examples | What happens |
+| --- | --- | --- |
+| BIG | a new table; a new module, controller or service; a new endpoint or a changed endpoint contract; a new integration or background job; any change to auth, roles or permissions; a destructive migration (drop or rename with data) | AI review (`review-tech-design`), then your approval |
+| SMALL | a new optional field, a new index, an extra field in a response | your approval only |
+
+If unsure, it's BIG. If the planner or builder later finds an architecture change that is not in
+a locked tech design, it stops and raises a spec gap. Full rules: constitution §13.
+
+## Input and intake
+
+- **Input** is what you give, in your own words, any language: text after `/run`, a file
+  (`--input path`, optionally from `templates/input.md`), or your answers. Saved as `input.md`,
+  never edited.
+- **Intake** (`write-intake`) turns it into `intake.md`: the standard headings, plain English a
+  non-technical reader understands, meaning kept (nothing added, dropped, strengthened or
+  weakened), plus question rounds for anything missing, vague, contradictory or that only you can
+  decide. `--research` adds a short web research summary.
+
+## Versions and ids
+
+```
+FID-0.1.0-owner-login
+│   │ │ │
+│   │ │ └─ PATCH  iteration of that feature: 0 first, then 1, 2… for upgrades and bugfixes
+│   │ └─── MINOR  feature number — each new feature takes the next one
+│   └───── MAJOR  release: 0 before the first public release, then 1, 2… (only you raise it)
+└───────── product code (project.yaml > code)
+```
+
+Folder, branch (`feature/FID-0.1.0-owner-login`) and roadmap row all use the version id. Ids
+inside an iteration — `SO-001`, `C-001`, `IS-001`, `R-001`, `AC-01`, `T-01` — restart in every
+iteration; from another iteration write `FID-0.1.0-owner-login/IS-002`. Traceability: task → AC →
+IS → C → SO, and R → SO + C (constitution §14).
+
+## Name map
+
+| Stage | Agent | Skill | File | Model · effort |
+| --- | --- | --- | --- | --- |
+| intake | spec-writer | write-intake | intake.md (from input.md) | Sonnet · medium |
+| intake (feature) | spec-writer | write-iteration | iteration.md, strategic-outcome.md | Opus · high |
+| spec | spec-writer | write-feature-spec / write-bugfix-spec | capabilities.md, intent-specs.md, risks.md / bugfix-spec.md | Opus · high |
+| grill-spec | spec-griller | grill-spec | grill-log.md → "Spec review" | Opus · high |
+| tech-design | spec-writer | write-tech-design | tech-design.md | BIG: Opus · high · SMALL: Sonnet · medium |
+| review-tech-design (BIG only) | spec-griller | review-tech-design | grill-log.md → "Tech design review" | Opus · high |
+| plan | task-planner | plan-tasks | tasks.yaml | Sonnet · high |
+| build (per task) | builder | build-task | code + commit | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
+| review (per task) | qa | review-task | task-reviews/T-01.md | Sonnet · effort by task kind, never weaker than the builder |
+| verify | qa | verify-work | verification.md | Sonnet · medium |
+| (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (pick it when starting Claude Code) |
+| (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
+
+A retry after a qa fail raises the effort one level, then the model one level (Haiku → Sonnet →
+Opus). Full table: constitution §12.4.
+
+## Where it goes
+
+Every session starts in **`dev-os/`** — the Development OS.
+
+```
+dev-os/                           ← start Claude Code here, always
+├─ .agent/                        this kit ($KIT)
+│  ├─ agents/                     roles (orchestrator.md is loaded by /run, not installed)
+│  ├─ skills/                     one folder per skill
+│  ├─ workflows/                  feature.yaml, bugfix.yaml
+│  ├─ rules/                      constitution.md
+│  ├─ templates/                  see below
+│  ├─ workflow.html               interactive guide
+│  └─ install.sh
+├─ .claude/                       made by install.sh: skills/ + agents/ links, settings.json
+├─ CLAUDE.md                      made by install.sh from templates/CLAUDE.devos.md
+└─ projects/
+   └─ <name>/                     own git repo (install.sh --project <name>)
+      ├─ .agent/                  $PROJECT: project.yaml (incl. code), rules/, workflows/ (optional overrides)
+      ├─ CLAUDE.md                from templates/CLAUDE.project.md
+      └─ docs/
+         ├─ README.md             map of docs/ — agents read it first
+         ├─ product/              overview.md, roadmap.md (every iteration + status)
+         ├─ architecture/         overview.md · data-model.md · api.md · infrastructure.md
+         └─ iterations/
+            └─ FID-0.1.0-owner-login/
+               input.md · intake.md · iteration.md · strategic-outcome.md · capabilities.md ·
+               intent-specs.md · risks.md · tech-design.md (if needed) · grill-log.md ·
+               tasks.yaml · task-reviews/ · verification.md · state.yaml
+```
+
+## Templates
+
+| Template | Becomes | Filled by |
+| --- | --- | --- |
+| input.md | optional form you fill; passed with `--input` | you |
+| state.yaml | iterations/<version-id>/state.yaml | orchestrator (`run`) |
+| intake.md | iterations/<version-id>/intake.md | spec-writer (`write-intake`) |
+| iteration.md | iterations/<version-id>/iteration.md | spec-writer (`write-iteration`) |
+| strategic-outcome.md | iterations/<version-id>/strategic-outcome.md | spec-writer (`write-iteration`) |
+| capabilities.md | iterations/<version-id>/capabilities.md | spec-writer (`write-feature-spec`) |
+| intent-specs.md | iterations/<version-id>/intent-specs.md | spec-writer (`write-feature-spec`) |
+| risks.md | iterations/<version-id>/risks.md | spec-writer (`write-feature-spec`) |
+| bugfix-spec.md | iterations/<version-id>/bugfix-spec.md | spec-writer (`write-bugfix-spec`) |
+| grill-log.md | iterations/<version-id>/grill-log.md | spec-griller (`grill-spec`, `review-tech-design`) |
+| tech-design.md | iterations/<version-id>/tech-design.md | spec-writer (`write-tech-design`) |
+| tasks.yaml | iterations/<version-id>/tasks.yaml | task-planner (`plan-tasks`) |
+| task-review.md | iterations/<version-id>/task-reviews/T-01.md | qa (`review-task`) |
+| verification.md | iterations/<version-id>/verification.md | qa (`verify-work`) |
+| claude-settings.json | dev-os/.claude/settings.json | install.sh (once) |
+| CLAUDE.devos.md | dev-os/CLAUDE.md | install.sh (once) |
+| project.yaml | projects/<name>/.agent/project.yaml | install.sh --project, then you |
+| CLAUDE.project.md | projects/<name>/CLAUDE.md | install.sh --project |
+| docs/ (7 files) | projects/<name>/docs/ — README, product/, architecture/ | install.sh --project, then you and the builder |
+
+## How a run works
+
+1. Open Claude Code in `dev-os/` → `/run feature "Owner login" --project <name>` plus your text
+   (or `--input file.md`). Upgrade: `--upgrades FID-0.1.0-owner-login`. Bug: `/run bugfix …`.
+2. The main session becomes the **orchestrator**: proposes the version id and confirms it with
+   you, creates the iteration folder, `input.md`, `state.yaml`, the branch and the roadmap row.
+3. Each stage goes to its agent (a fresh subagent with a small brief, on the stage's model and
+   effort). Agents can't talk to you directly — they hand their questions to the orchestrator.
+4. Every stage writes its files and stops at a gate. Only your explicit approval moves it on.
+   After the spec is locked you're asked whether it touches architecture; if yes, a tech design
+   is written (and reviewed when BIG) and locked before planning.
+5. Build: next ready task → builder (`build-task`) → qa (`review-task`) → done, or back to the
+   builder (max 2 retries, each one stronger, then it asks you).
+6. qa (`verify-work`) checks every acceptance criterion and every risk gate → `verification.md`
+   → you close it; a pull request is opened.
+7. If the iteration changed apps, data, API or infrastructure, a planned task updates
+   `docs/architecture/`; verify checks it.
+8. `/run resume <version-id>` continues anytime; `/run status` lists open iterations.
+
+## Git
+
+- `dev-os/` has its own repo for the kit only; all workflow git (branches, task commits, pull
+  requests) runs inside each project's repo (`projects/<name>`).
+- One branch per iteration: `<workflow>/<version-id>`, e.g. `feature/FID-0.1.0-owner-login`,
+  `bugfix/FID-0.3.1-qr-showcase`. Created at `/run` start from an up-to-date `main`.
+- One commit per task (`T-01: <title>`), plus one per retry, pushed to that branch automatically.
+- Iteration documents are committed to the same branch after each gate and each reviewed task.
+- At close: pull request opened; **merging into main always asks you**.
+- If an iteration needs another unmerged iteration's code, you choose per case: wait for the
+  merge, or stack the branch on it.
+
+## Install
+
+```bash
+cd dev-os
+.agent/install.sh                    # .claude/ links + settings.json, CLAUDE.md, projects/
+# restart Claude Code in dev-os/ (Opus) so it loads the skills and agents
+
+.agent/install.sh --project <name>   # projects/<name>/: .agent/project.yaml, rules/, CLAUDE.md, docs/
+# then: set code + fill in project.yaml, and make sure the project is a git repo with a first commit on main
+```
+
+Re-running is safe: links are refreshed and existing files are never overwritten. If you move
+or rename `dev-os/`, run `.agent/install.sh` again (the links use full paths).
+
+`settings.json` asks before merging, pushing to `main`, force-pushing and deleting branches,
+and blocks reading `.env` files. Opening pull requests needs the GitHub CLI (`gh auth login`).
+
+## Limits
+
+- Workflow YAML is followed by the orchestrator's instructions, not enforced by a program.
+- There are no coding packs: tech design and build follow the project rules
+  (`projects/<name>/.agent/rules/`) and the patterns already in the code.
+- UI design from Figma or PNG mockups is not a stage yet (to be discussed); intent specs can
+  link PNG mockups meanwhile.
+- Deploying is not part of the kit: workflows end at a merged pull request.
+- Only two workflows: `feature` and `bugfix`. There is no hotfix path — every change needs an
+  approved spec and plan.

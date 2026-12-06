@@ -1,0 +1,115 @@
+# Bugfix workflow — something works wrongly. Takes the next PATCH of the feature it fixes.
+# Same input and intake as a feature; then a single bugfix-spec.md instead of the five spec files.
+# Models and effort: constitution §12.4.
+
+name: bugfix
+version: 3
+description: Reproduce, specify, fix and verify a bug without breaking what already works.
+iteration_type: bugfix
+
+settings:
+  gate_each_task: false
+  max_retries: 2
+  questions_per_round: 5
+
+stages:
+  - id: intake
+    agent: spec-writer
+    skill: write-intake              # input.md → intake.md (Type: bugfix of <version>)
+    model: sonnet
+    effort: medium
+    inputs: [input.md]
+    outputs: [intake.md]
+    gate:
+      ask: "Is the intake right? Approve, or tell me what to change."
+
+  - id: spec
+    agent: spec-writer
+    skill: write-bugfix-spec         # current / expected / unchanged behaviour
+    model: opus
+    effort: high
+    inputs: [intake.md]
+    outputs: [bugfix-spec.md]
+    gate:
+      ask: "Is the bug described right (repro, expected, unchanged)? Approve, or correct it."
+
+  - id: grill-spec
+    agent: spec-griller
+    skill: grill-spec
+    model: opus
+    effort: high
+    mode: strict
+    focus: [reproducibility, unchanged_behaviour, root_cause, testability, data_safety]
+    inputs: [intake.md, bugfix-spec.md]
+    outputs: [grill-log.md, bugfix-spec.md]
+    repeat_until: no_open_blockers_or_majors
+    gate:
+      ask: "Bugfix spec is grilled. Approve and LOCK it?"
+      on_approve: lock_spec
+      then_ask: touches_architecture # "Does this fix touch architecture?" → yes: tech-design · no: skip it
+
+  - id: tech-design
+    when: touches_architecture       # asked at the grill-spec gate; "no" → stage skipped, recorded in state.yaml
+    steps:
+      - agent: spec-writer
+        skill: write-tech-design     # also marks the change BIG or SMALL (unsure → BIG)
+        model: opus                  # SMALL designs: the orchestrator may re-run on sonnet/medium
+        effort: high
+        inputs: [bugfix-spec.md, grill-log.md]
+        outputs: [tech-design.md]
+      - id: review-tech-design
+        when: size_big               # SMALL → straight to the gate
+        agent: spec-griller          # fresh agent, never the writer
+        skill: review-tech-design
+        model: opus
+        effort: high
+        mode: strict
+        inputs: [bugfix-spec.md, tech-design.md, grill-log.md]
+        outputs: [grill-log.md, tech-design.md]
+        repeat_until: no_open_blockers_or_majors
+    gate:
+      ask: "Tech design vN ({size}) is ready. Approve and LOCK it?"
+      on_approve: lock_tech_design   # tech-design.md Status: LOCKED + state.yaml tech_design.locked_at
+  - id: plan
+    agent: task-planner
+    skill: plan-tasks
+    model: sonnet
+    effort: high
+    rules:
+      - first task reproduces the bug as a failing test (unless the human waives it)
+      - last task re-runs the repro and every unchanged-behaviour check
+    inputs: [bugfix-spec.md, tech-design.md (if any)]
+    outputs: [tasks.yaml]
+    on_cross_work_dependency: ask_wait_or_stack
+    on_unplanned_architecture_change: spec_gap
+    gate:
+      ask: "Fix plan ready. Approve to start?"
+
+  - id: build
+    loop: tasks                      # one run per ready task in tasks.yaml
+    steps:
+      - agent: builder
+        skill: build-task
+        model: from_task             # tasks.yaml > model / effort (constitution §12.4)
+      - agent: qa
+        skill: review-task
+        model: sonnet
+        effort: from_task_kind       # mechanical → low · standard → medium · risky → high
+    on_fail: retry_builder           # up to settings.max_retries; each retry escalates effort, then model
+    on_spec_gap: ask_human           # amend spec / tech design (re-review changed part, re-plan) or defer
+    gate:
+      per_task: settings.gate_each_task
+      ask: "Fix is built and reviewed. Verify now?"
+  - id: verify
+    agent: qa
+    skill: verify-work
+    model: sonnet
+    effort: medium
+    inputs: [bugfix-spec.md, tech-design.md (if any), tasks.yaml, task-reviews/]
+    outputs: [verification.md]
+    gate:
+      ask: "Bug verified fixed and nothing listed as unchanged broke. Close it and open a pull request?"
+      on_approve: close
+
+after_close:
+  - ask: merge_pr

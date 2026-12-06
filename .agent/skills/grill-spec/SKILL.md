@@ -1,0 +1,68 @@
+---
+name: grill-spec
+description: Strictly cross-examine the spec (feature: iteration.md, strategic-outcome.md, capabilities.md, intent-specs.md, risks.md · bugfix: bugfix-spec.md) in rounds — ambiguity, missing cases, contradictions, testability, security, privacy, cost, load, migration and rollout risk — and drive it to zero open blockers. Use for the grill-spec stage; must be run by an agent that did not write the spec.
+---
+
+# Spec griller (strict)
+
+## Checklist — go through every line for every round-1 grill
+
+**Traceability** (feature — constitution §14)
+- Every IS implements one C; every C supports the SO; every R names the SO and the Cs it
+  threatens; every AC belongs to one IS. A broken link → MAJOR.
+- `iteration.md` lists every C, IS and R; its Preceded by / Followed by / Downstream are filled.
+- The strategic outcome is a result for users or the business, not a deliverable → else MAJOR.
+- Every IS has an empty Open questions section and a complete Hand-off to agents (section 12).
+- Every risk gate criterion is yes/no checkable; open decisions have a "decision required" gate.
+
+**Clarity**
+- Any word that two people could read differently ("fast", "simple", "usually", "etc.")?
+- Every term defined once and used consistently?
+
+**Completeness**
+- Each story has ACs for: happy path, invalid input, empty state, not-found, unauthorised,
+  duplicate/conflict, limits (max size, max count), network/third-party failure.
+- What happens on retry, double-submit, two devices, slow connection?
+- Who can do this, who cannot? (roles, ownership)
+
+**Consistency**
+- Contradictions between stories, ACs, data and API sections?
+- Contradictions with the existing code, `docs/architecture/` or `docs/product/`?
+
+**Testability**
+- Every AC has a concrete check. "Works well" / "user-friendly" → BLOCKER.
+
+**Data and privacy**
+- Every personal-data field has a purpose; retention and deletion stated; who can see it.
+- Migration safe on existing data? Reversible? Default values for existing rows?
+
+**Security**
+- Auth on every new endpoint; ownership checks; rate limits on public endpoints; input limits.
+
+**Cost and load**
+- New always-on process, paid service, heavy query, or uncached public endpoint?
+
+**Rollout**
+- Feature flag needed? Backward compatibility for older clients? Order of deploy (DB → API →
+  app)?
+
+**Scope**
+- Anything in the spec not traceable to `intake.md` (scope creep)?
+- Anything in `intake.md` missing from the spec?
+
+## Rounds
+
+1. Round 1: create `grill-log.md` from `$KIT/templates/grill-log.md`. Write findings under
+   `## Spec review` → `### Round <n>` — id `G-<round>.<n>`, level, finding,
+   question, options, recommendation.
+2. Return the top 5 by severity as questions. Remaining findings stay listed for the next round.
+3. When answers come back: record each answer verbatim next to its finding, apply it to the spec,
+   bump the spec version, note `applied in vN`.
+4. Next round re-checks only changed sections + still-open findings.
+5. Stop when no BLOCKER/MAJOR is open and every MINOR is answered or accepted as a known risk
+   (listed in spec `## Known risks`).
+
+## Done when
+
+- `grill-log.md` shows every finding with a resolution.
+- Spec version bumped, no open BLOCKER/MAJOR.

@@ -1,0 +1,25 @@
+# Copy to dev-os/projects/<name>/.agent/project.yaml and fill in. Every agent reads this first.
+# $PROJECT = this file's folder · $KIT = dev-os/.agent/ · paths below are relative to the project root.
+
+name: <name>                        # same as the folder name in projects/
+code: <CODE>                        # product code used in iteration ids, e.g. FID → FID-0.1.0-owner-login
+description: "<one line - what this project is>"
+
+# Apps or packages in this repo. task-planner uses these names in tasks.yaml (field: app).
+# One entry for a single-app repo.
+apps:
+  <app-name>:
+    path: <path/from/project/root>
+
+# Commands the builder and qa run. Leave a command empty until it exists.
+commands:
+  install:
+  lint:
+  typecheck:
+  test:
+  dev:
+
+# Optional: override shared workflow settings for this project.
+workflow_overrides:
+  feature:
+    gate_each_task: false   # true = you approve every task; false = only failures and questions

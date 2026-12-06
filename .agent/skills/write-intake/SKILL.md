@@ -1,0 +1,42 @@
+---
+name: write-intake
+description: Turn the human's input.md into intake.md — the proper intake format in plain human language, meaning kept, with question rounds for anything missing, vague or contradictory. Use for the intake stage of feature and bugfix workflows.
+---
+
+# Intake
+
+`input.md` = the human's input exactly as given (free text, their filled input template, or
+their answers). Never edit it. `intake.md` = the same content in the standard format, in plain
+human language. Output from `$KIT/templates/intake.md`.
+
+## Steps
+
+1. Read `input.md`, `state.yaml` (type, version, `research`), `project.yaml` and
+   `docs/product/overview.md`. For an upgrade or bugfix, read the earlier iteration's
+   `iteration.md` (or `bugfix-spec.md`).
+2. **Format.** Put every piece of the input under the template's headings. Something that fits two
+   headings goes under both. Empty heading → "Not given yet."
+3. **Language.** Plain, everyday English sentences a non-technical person can read. Fix grammar,
+   spelling and wording. No ids, no jargon, no WHEN/SHALL — that comes in the spec.
+4. **Meaning kept.** Add nothing, drop nothing, never make a point stronger or weaker: "maybe",
+   "would be nice" → Nice to have, never Must have. A sentence that reads two ways is not
+   guessed — it becomes a question.
+5. **Research** (only when `research: true`): search the web for how others solve this, known
+   failure modes and standards; write 5–10 lines with links under "Research summary".
+6. **Questions.** Ask when anything is:
+   - **missing** — no what, why, who or out-of-scope;
+   - **vague** — words two people could read differently ("fast", "simple", "secure", "like X",
+     "etc."), or no example of what "done" looks like;
+   - **contradictory** — two points that cannot both be true;
+   - **a hidden decision** — scope, cost, who may use it.
+   Max 5 per round, most important first, with options and a recommendation where possible.
+   Rounds repeat until nothing above is open. The orchestrator appends the human's answers to
+   `input.md`; you write each question and answer, in plain language, under "Questions and
+   answers" and move the content to the right heading.
+7. "Decide later" from the human → under "Unknowns", in their words.
+
+## Done when
+
+- Every heading is filled or says "Not given yet"; no vague words or contradictions remain.
+- Anything open is under Unknowns because the human chose so.
+- Nothing in intake.md is absent from input.md or the human's answers.

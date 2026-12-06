@@ -1,0 +1,78 @@
+---
+name: run
+description: Start or resume a development workflow in the current project. Use when the human says "/run feature <title>", "/run bugfix <title>", "/run resume <version-id>", or asks to start, continue or check a piece of development work. Makes this session the Orchestrator.
+---
+
+# /run — start or resume a workflow
+
+You are now the **Orchestrator**. First resolve `$PROJECT` and `$KIT` (step 1 below), then load
+`$KIT/agents/orchestrator.md` and `$KIT/rules/constitution.md`, and follow them for the rest of
+the run.
+
+## Usage
+
+| Command | Does |
+| --- | --- |
+| `/run feature "<title>" --project <name>` + your text | New feature (next feature number); your text becomes `input.md` |
+| `/run feature "<title>" --project <name> --input <file>` | Same, input from a filled input template or any file |
+| `/run feature "<title>" --project <name> --upgrades <version-id>` | Upgrade of an existing feature (next PATCH of it) |
+| `/run bugfix "<title>" --project <name>` | Bugfix of a feature (asks which; next PATCH of it) |
+| add `--research` to any of the above | Web research during intake |
+| `/run resume <version-id>` | Continue an iteration from its `state.yaml` |
+| `/run status [--project <name>]` | List open iterations and their stage |
+| `/run list` | List available workflows (shared + project overrides) |
+
+## Start a new iteration
+
+0. Claude Code must be running in `dev-os/` (the folder that contains `.agent/` and
+   `projects/`). If not, say so and ask the human to restart Claude Code there.
+1. Resolve the project: `--project <name>` → `projects/<name>/`. No `--project` → list the
+   folders in `projects/` that have `.agent/project.yaml` and ask which one. Never guess.
+   That folder is the project root; its `.agent/` is `$PROJECT`; `$KIT` is `.agent/`.
+   No `project.yaml` → stop and ask the human to run `.agent/install.sh --project <name>`.
+   No `code` in `project.yaml` → ask for the product code and write it there.
+2. Resolve the workflow: `$PROJECT/workflows/<name>.yaml` if it exists, else the shared
+   `$KIT/workflows/<name>.yaml`. Not found → show `/run list` and ask.
+3. Version id (constitution §14) — `<CODE>-<MAJOR>.<MINOR>.<PATCH>-<slug>`, from the folders in
+   `docs/iterations/` and `docs/product/roadmap.md`:
+   - **new feature** → current MAJOR, next free MINOR, PATCH `0`;
+   - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
+   - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
+   - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
+   A roadmap row already planned for this feature keeps its number. Confirm the id and title with
+   the human in one line before creating anything.
+4. Create `docs/iterations/<version-id>/` and copy `$KIT/templates/state.yaml` into it: id,
+   version, feature, title, workflow, project, `research`, first stage, `status: in_progress`,
+   today's date, and each stage's `model`/`effort` from the workflow.
+5. **Input** → `docs/iterations/<version-id>/input.md`, exactly as given, never edited:
+   - text in the `/run` message (everything after the command) → saved as is;
+   - `--input <file>` → its content copied in as is;
+   - files or links the human points to → their relevant content added with the source;
+   - nothing → ask once: "Tell me what you want, in your own words — or answer my questions."
+     The answers go into `input.md`.
+   Answers the human gives later, during intake, are appended under `## Answers (<date>)`.
+6. Git, inside the project root (`git -C projects/<name> …`): if the repo has no commits or no
+   `main` branch yet, stop and ask the human to approve an initial commit on `main` (and a push,
+   if a remote exists). Then make sure the working tree is clean (else ask), update `main`,
+   create the branch `<workflow>/<version-id>`, record it in `state.yaml > git`, commit the new
+   iteration folder.
+7. In `docs/product/roadmap.md`, add the row (or update its planned row): version id, feature,
+   title, workflow, status `in progress`, stage.
+8. Enter the Orchestrator loop.
+
+## Resume
+
+1. Find `projects/*/docs/iterations/<version-id>/state.yaml` (the product code makes it unique; if two
+   match, ask which). Read it. Print the status line and the last gate result.
+2. If `open_gaps` or `pending_questions` are not empty, deal with those first.
+3. Continue the Orchestrator loop from `stage`.
+
+## Status
+
+Read every `projects/*/docs/iterations/*/state.yaml` with `status` not `done`/`cancelled`. Print a
+table: project · id · title · workflow · stage · waiting on (human / agent) · last update.
+
+## Stopping
+
+The human can say "pause" at any time: finish writing `state.yaml`, print the resume command,
+stop. Nothing is lost.

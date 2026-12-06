@@ -1,0 +1,119 @@
+# Feature workflow — a new feature, or an upgrade of one (next PATCH of its version).
+# Read by the Orchestrator (/run feature "<title>"). A project may override this file in
+# $PROJECT/workflows/feature.yaml. Models and effort: constitution §12.4.
+
+name: feature
+version: 3
+description: Build a feature from your input to verified, reviewed code.
+iteration_type: feature
+
+settings:
+  gate_each_task: false      # true → human approves every task after QA; false → only failures
+  max_retries: 2             # Builder↔QA attempts per task before asking the human
+  questions_per_round: 5
+
+stages:
+  - id: intake
+    steps:
+      - agent: spec-writer
+        skill: write-intake          # input.md → intake.md (proper format, plain language, Q&A rounds)
+        model: sonnet
+        effort: medium
+        inputs: [input.md]
+        outputs: [intake.md]
+      - agent: spec-writer
+        skill: write-iteration       # the anchor: iteration.md + strategic-outcome.md
+        model: opus
+        effort: high
+        inputs: [intake.md]
+        outputs: [iteration.md, strategic-outcome.md]
+    gate:
+      ask: "Intake, iteration doc and strategic outcome are ready. Approve, or tell me what to change."
+
+  - id: spec
+    agent: spec-writer
+    skill: write-feature-spec
+    model: opus
+    effort: high
+    inputs: [intake.md, iteration.md, strategic-outcome.md]
+    outputs: [capabilities.md, intent-specs.md, risks.md]
+    gate:
+      ask: "Capabilities, intent specs and risk gates (v1) are ready. Approve for grilling, or tell me what to change."
+
+  - id: grill-spec
+    agent: spec-griller              # must be a fresh agent, not the spec writer's session
+    skill: grill-spec
+    model: opus
+    effort: high
+    mode: strict
+    inputs: [intake.md, iteration.md, strategic-outcome.md, capabilities.md, intent-specs.md, risks.md]
+    outputs: [grill-log.md, iteration.md, strategic-outcome.md, capabilities.md, intent-specs.md, risks.md]
+    repeat_until: no_open_blockers_or_majors
+    gate:
+      ask: "Grilling is done (no open blockers/majors, traceability complete). Approve and LOCK the spec vN?"
+      on_approve: lock_spec          # all five spec files: Status LOCKED + state.yaml spec_locked_at
+      then_ask: touches_architecture # "Does this touch architecture?" → yes: tech-design · no: skip it
+
+  - id: tech-design
+    when: touches_architecture       # asked at the grill-spec gate; "no" → stage skipped, recorded in state.yaml
+    steps:
+      - agent: spec-writer
+        skill: write-tech-design     # also marks the change BIG or SMALL (unsure → BIG)
+        model: opus                  # SMALL designs: the orchestrator may re-run on sonnet/medium
+        effort: high
+        inputs: [intent-specs.md, grill-log.md]
+        outputs: [tech-design.md]
+      - id: review-tech-design
+        when: size_big               # SMALL → straight to the gate
+        agent: spec-griller          # fresh agent, never the writer
+        skill: review-tech-design
+        model: opus
+        effort: high
+        mode: strict
+        inputs: [intent-specs.md, tech-design.md, grill-log.md]
+        outputs: [grill-log.md, tech-design.md]
+        repeat_until: no_open_blockers_or_majors
+    gate:
+      ask: "Tech design vN ({size}) is ready. Approve and LOCK it?"
+      on_approve: lock_tech_design   # tech-design.md Status: LOCKED + state.yaml tech_design.locked_at
+  - id: plan
+    agent: task-planner
+    skill: plan-tasks
+    model: sonnet
+    effort: high
+    inputs: [intent-specs.md, risks.md, tech-design.md (if any), grill-log.md]
+    outputs: [tasks.yaml]
+    on_cross_work_dependency: ask_wait_or_stack   # tasks.yaml > depends_on_iterations not empty
+    on_unplanned_architecture_change: spec_gap    # tech design skipped or missing it → stop, ask human
+    gate:
+      ask: "Task plan is ready (n tasks, n waves, models per task). Approve to start building?"
+
+  - id: build
+    loop: tasks                      # one run per ready task in tasks.yaml
+    steps:
+      - agent: builder
+        skill: build-task
+        model: from_task             # tasks.yaml > model / effort (constitution §12.4)
+      - agent: qa
+        skill: review-task
+        model: sonnet
+        effort: from_task_kind       # mechanical → low · standard → medium · risky → high
+    on_fail: retry_builder           # up to settings.max_retries; each retry escalates effort, then model
+    on_spec_gap: ask_human           # amend spec / tech design (re-review changed part, re-plan) or defer
+    gate:
+      per_task: settings.gate_each_task
+      ask: "All tasks are done and reviewed. Move to final verification?"
+
+  - id: verify
+    agent: qa
+    skill: verify-work
+    model: sonnet
+    effort: medium
+    inputs: [intent-specs.md, risks.md, tech-design.md (if any), tasks.yaml, task-reviews/]
+    outputs: [verification.md]
+    gate:
+      ask: "Verification is in verification.md (ACs + risk gates). Close this iteration and open a pull request?"
+      on_approve: close              # status: done, push, open PR, roadmap row → done
+
+after_close:
+  - ask: merge_pr                    # merge into main only on explicit approval

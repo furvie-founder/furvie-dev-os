@@ -1,0 +1,43 @@
+# docs/iterations/<version-id>/tasks.yaml — written by task-planner; status updated by builder and the orchestrator.
+iteration_id: <version-id>
+spec_version: v1
+generated: <date>
+depends_on_iterations: []                 # other iterations whose unmerged code this needs
+
+tasks:
+  - id: T-01
+    title: <imperative, one line>
+    app: <app name from project.yaml>
+    wave: 1
+    depends_on: []
+    files:
+      - <real path, new or existing>
+    proves: [AC-01]                        # acceptance criteria (from intent-specs.md) this task makes true
+    done_when: "<command from project.yaml > commands, or an observable check>"
+    size: S                                # S <30m · M <1h · L <2h
+    kind: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)
+    model: sonnet                          # haiku | sonnet | opus
+    effort: medium                         # low | medium | high
+    needs_human: false
+    status: todo                           # todo | building | in_review | done | blocked
+    attempts: 0
+    commit: null
+    review_file: null                      # task-reviews/T-01.md, written by qa
+
+  - id: T-02
+    title: End-to-end check of all acceptance criteria
+    app: <app name>
+    wave: 2
+    depends_on: [T-01]
+    files: []
+    proves: [AC-01]
+    done_when: "every AC check listed in intent-specs.md passes locally"
+    size: S
+    kind: standard
+    model: sonnet
+    effort: medium
+    needs_human: false
+    status: todo
+    attempts: 0
+    commit: null
+    review_file: null

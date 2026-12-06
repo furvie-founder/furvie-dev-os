@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development OS — how a workflow runs</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1c1c1a; --muted: #6b6b66; --line: #e2e1dc;
+    --accent: #2f6fdb; --accent-soft: #e6eefc; --gate: #c2410c; --gate-soft: #fdeee6;
+    --ok: #15803d; --ok-soft: #e5f4ea; --skip: #a3a39d; --big: #b91c1c; --small: #0f766e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9b9a93; --line: #33322e;
+      --accent: #7aa7ff; --accent-soft: #1f2b44; --gate: #fb923c; --gate-soft: #3a2416;
+      --ok: #4ade80; --ok-soft: #173222; --skip: #5c5c57; --big: #f87171; --small: #2dd4bf;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-soft);
+         padding: 1px 5px; border-radius: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 14px 16px;
+              background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .group { display: flex; align-items: center; gap: 8px; }
+  .group > span { font-size: 13px; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--ink); padding: 6px 12px;
+                font: inherit; font-size: 14px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button:disabled { opacity: .4; cursor: not-allowed; }
+
+  .flow { display: flex; gap: 4px; align-items: stretch; margin-top: 20px; overflow-x: auto; padding: 4px 2px 8px; }
+  .stage { position: relative; flex: 1 1 0; min-width: 96px; background: var(--panel);
+           border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 10px 12px;
+           cursor: pointer; text-align: left; font: inherit; color: inherit; transition: .15s; }
+  .stage:hover { border-color: var(--accent); }
+  .stage .n { font-size: 11px; color: var(--muted); }
+  .stage .name { font-weight: 600; font-size: 14px; margin: 2px 0 6px; }
+  .stage .who { font-size: 12px; color: var(--muted); }
+  .stage .tag { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 600; padding: 1px 6px;
+                border-radius: 999px; margin-top: 6px; }
+  .tag.gate { background: var(--gate-soft); color: var(--gate); }
+  .tag.auto { background: var(--accent-soft); color: var(--accent); }
+  .tag.skip { background: transparent; color: var(--skip); border: 1px dashed var(--skip); }
+  .stage.skipped { opacity: .45; border-style: dashed; }
+  .stage.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .stage.done { border-color: var(--ok); }
+  .stage.done::after { content: "✓"; position: absolute; top: 6px; right: 9px; color: var(--ok); font-weight: 700; }
+  .stage.current { border-color: var(--gate); box-shadow: 0 0 0 3px var(--gate-soft); }
+  .arrow { align-self: center; color: var(--muted); font-size: 14px; flex: 0 0 auto; }
+
+  .statusline { margin-top: 14px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+                background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+                padding: 10px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .statusline .sim { margin-left: auto; display: flex; gap: 6px; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+         padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .detail { margin-top: 16px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .detail { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0; }
+  dt { color: var(--muted); font-size: 13px; }
+  dd { margin: 0; }
+  .you { margin-top: 14px; background: var(--gate-soft); border-radius: 8px; padding: 10px 12px; }
+  .you b { color: var(--gate); }
+  .you.none { background: var(--accent-soft); }
+  .you.none b { color: var(--accent); }
+  .file { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap;
+          background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+          margin: 8px 0 0; max-height: 260px; overflow: auto; }
+
+  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+  .pill.big { color: var(--big); border: 1px solid var(--big); }
+  .pill.small { color: var(--small); border: 1px solid var(--small); }
+
+  .quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .q .t { font-size: 14px; margin-bottom: 8px; min-height: 42px; }
+  .q .a { display: flex; gap: 6px; }
+  .q .r { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .q .r.right { color: var(--ok); } .q .r.wrong { color: var(--big); }
+  ul.rules { margin: 0; padding-left: 18px; } ul.rules li { margin: 4px 0; }
+  .cmds td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a workflow runs</h1>
+  <p class="lead">Claude does the work through a team of agents and stops at every ✋ for your approval. Each iteration has a version id like <code>FID-0.1.0-owner-login</code> (release . feature . iteration of that feature).
+    Pick a workflow and the answers to the two questions it will ask you, then click a stage, or press
+    <b>Next</b> to walk through a run.</p>
+
+  <div class="controls">
+    <div class="group"><span>Workflow</span>
+      <div class="seg" id="wf">
+        <button data-v="feature" aria-pressed="true">Feature</button>
+        <button data-v="bugfix" aria-pressed="false">Bugfix</button>
+      </div></div>
+    <div class="group"><span>Touches architecture?</span>
+      <div class="seg" id="arch">
+        <button data-v="yes" aria-pressed="true">Yes</button>
+        <button data-v="no" aria-pressed="false">No (UI only)</button>
+      </div></div>
+    <div class="group"><span>Size</span>
+      <div class="seg" id="size">
+        <button data-v="BIG" aria-pressed="true">BIG</button>
+        <button data-v="SMALL" aria-pressed="false">SMALL</button>
+      </div></div>
+  </div>
+
+  <div class="flow" id="flow"></div>
+
+  <div class="statusline">
+    <span id="status"></span>
+    <span class="sim">
+      <button class="btn" id="reset">Reset</button>
+      <button class="btn" id="back">Back</button>
+      <button class="btn primary" id="next">Next</button>
+    </span>
+  </div>
+
+  <div class="detail">
+    <div class="card" id="card"></div>
+    <div class="card" id="filecard"></div>
+  </div>
+
+  <h2>BIG or SMALL? Try it</h2>
+  <div class="quiz" id="quiz"></div>
+
+  <h2>Commands</h2>
+  <table class="cmds">
+    <tr><th>You type</th><th>What it does</th></tr>
+    <tr><td><code>/run feature "Owner login" --project furvie-id</code> + your text</td><td>Starts a new feature (next feature number). Your text becomes <code>input.md</code>. Without <code>--project</code> it asks which project.</td></tr>
+    <tr><td><code>… --input my-input.md</code></td><td>Input from a file (e.g. the filled input template).</td></tr>
+    <tr><td><code>… --upgrades FID-0.1.0-owner-login</code></td><td>Upgrade of a feature → next PATCH (FID-0.1.1-owner-login).</td></tr>
+    <tr><td><code>… --research</code></td><td>Adds a short web research summary to the intake.</td></tr>
+    <tr><td><code>/run bugfix "QR code too small" --project furvie-id</code></td><td>Starts a bugfix; asks which feature it fixes and takes its next PATCH.</td></tr>
+    <tr><td><code>/run status</code></td><td>Lists open iterations and what each is waiting on.</td></tr>
+    <tr><td><code>/run resume FID-0.1.0-owner-login</code></td><td>Continues where you left off, any day, any machine.</td></tr>
+    <tr><td><code>/run list</code></td><td>Lists available workflows.</td></tr>
+    <tr><td><code>pause</code></td><td>Stops safely; nothing is lost.</td></tr>
+  </table>
+
+  <h2>Rules to know</h2>
+  <div class="card">
+    <ul class="rules">
+      <li>Only an explicit <b>“approved”</b> or <b>“yes, go”</b> passes a ✋. “ok” or silence does not. Ask for changes and that stage is redone.</li>
+      <li>Claude never decides naming, scope, cost or product behaviour: you get options and a recommendation.</li>
+      <li><b>Spec gap:</b> during build Claude found something the spec or tech design does not cover. You choose: amend now, or leave it for a later iteration.</li>
+      <li>Locked means locked: changes after approval are listed under “Changes after approval” in that file.</li>
+      <li>Claude never deploys, merges or pushes to <code>main</code> without asking.</li>
+      <li>Everything is written to <code>docs/iterations/&lt;id&gt;/</code>, and the roadmap shows every iteration’s status.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+const S = {
+  intake: { name: "Intake", who: "spec-writer", skill: "write-intake → write-iteration", model: "Sonnet · medium, then Opus · high",
+    file: "intake.md · iteration.md · strategic-outcome.md", gate: true,
+    does: "Saves your input exactly as given (input.md). Turns it into intake.md: proper headings, plain language, meaning kept — asking questions in rounds about anything missing, vague or contradictory. Then writes the anchor iteration.md and the strategic outcome SO-001.",
+    you: "Answer the questions. Check intake.md says what you meant and the outcome is right, then approve.",
+    sample: "# Intake — Owner login\n\n## What\nOwners can log in with Google or with email and password.\n\n## Must have\n- Lock login after too many wrong attempts.\n\n## Nice to have\n- Log in with a one-time code sent by email.\n\n## Questions and answers\n| 1 | How many wrong attempts before the lock? | 5, for 15 minutes |" },
+  bintake: { name: "Intake", who: "spec-writer", skill: "write-intake", model: "Sonnet · medium",
+    file: "intake.md", gate: true,
+    does: "Saves your bug report exactly as given (input.md) and turns it into intake.md in plain language, asking about anything missing or unclear (steps, what you expected, which feature).",
+    you: "Answer the questions, check intake.md, approve.",
+    sample: "# Intake — QR too small\n\n*Type:* bugfix of FID-0.3.0-qr-showcase\n\n## What\nPrinted QR codes are too small for phones to scan.\n\n## Examples and edge cases\n- Printed at 1 cm on a pet tag." },
+  spec: { name: "Spec", who: "spec-writer", skill: "write-feature-spec", model: "Opus · high",
+    file: "capabilities.md · intent-specs.md · risks.md", gate: true,
+    does: "Capabilities C-001… (what the system must do), one intent spec IS-001… per capability (behaviour, acceptance criteria AC-01…, invariants, hand-off to agents) and risk gates R-001… with yes/no criteria — all traced to SO-001.",
+    you: "Read the acceptance criteria and risk gates carefully: they define “done”. Approve for grilling.",
+    sample: "## IS-001 — Sign in with email and password\n**Implements:** C-001 · **Supports:** SO-001\n### 4. Acceptance criteria\n| AC-01 | WHEN an owner enters a correct email and password THE SYSTEM SHALL sign them in | e2e test |\n| AC-02 | WHEN the password is wrong 5 times THE SYSTEM SHALL lock sign-in for 15 min | API test |" },
+  bspec: { name: "Bugfix spec", who: "spec-writer", skill: "write-bugfix-spec", model: "Opus · high", file: "bugfix-spec.md", gate: true,
+    does: "From the intake: exact steps to reproduce, what should happen instead, what must keep working, acceptance criteria.",
+    you: "Check the repro steps are exact and the “must keep working” list is complete. Approve.",
+    sample: "## Current behaviour\n1. Open a pet → Download QR\n2. QR prints at 1 cm, phones can't scan it\n\n## Expected\nQR prints at 3 cm minimum\n\n## Unchanged behaviour\n- QR still links to the showcase page" },
+  grill: { name: "Grill-spec", who: "spec-griller", skill: "grill-spec", model: "Opus · high", file: "grill-log.md", gate: true, lock: "spec",
+    does: "A separate reviewer hunts for gaps, contradictions, untestable criteria and broken traceability (task → AC → IS → C → SO). Questions come in rounds of up to 5, marked BLOCKER, MAJOR or MINOR.",
+    you: "Answer each question. Approve to LOCK the spec. Then you are asked: “Does this touch architecture?”",
+    sample: "## Spec review\n### Round 1\n| G-1.1 | BLOCKER | AC-02 does not say what the owner sees while locked | a) message + timer  b) email (rec: a) |\n| G-1.2 | MAJOR | R-001 gate criterion is not yes/no | … |" },
+  td: { name: "Tech design", who: "spec-writer", skill: "write-tech-design", model: "BIG: Opus · high / SMALL: Sonnet · medium", file: "tech-design.md", gate: false, arch: true,
+    does: "Designs the tables, fields, modules and endpoints; links each to an acceptance criterion; marks each item and the whole design BIG or SMALL.",
+    you: null,
+    sample: "**Size:** BIG — new table and new endpoint\n\n## Data\n| sessions | user_id | uuid | not null | — | BIG | AC-01 |\n\n## API\n| POST | /auth/sign-in | public | email, password | 200 session | 401, 423 | BIG | AC-01, AC-02 |" },
+  rtd: { name: "Review tech design", who: "spec-griller", skill: "review-tech-design", model: "Opus · high", file: "grill-log.md", gate: false, arch: true, bigOnly: true,
+    does: "Strict review of the BIG design against the locked spec: everything traces to a criterion, nothing needed is missing, data, API and auth risks found.",
+    you: "Answer the review questions.",
+    sample: "## Tech design review\n### Round 1\n| T-1.1 | BLOCKER | POST /auth/sign-in has no rate limit | a) 10/min per IP  b) 5/min (rec: a) |" },
+  tda: { name: "Approve tech design", who: "you", skill: "—", model: "—", file: "tech-design.md", gate: true, arch: true, lock: "tech design",
+    does: "Shows the design, its size and the reason.",
+    you: "Approve to LOCK the tech design.",
+    sample: "**Version:** v2 · **Status:** LOCKED (2026-12-06)" },
+  plan: { name: "Plan", who: "task-planner", skill: "plan-tasks", model: "Sonnet · high", file: "tasks.yaml", gate: true,
+    does: "Splits the work into small tasks (max ~2 h). Each names the ACs it proves, the one IS the builder loads, a done-when check, and its kind → model + effort (mechanical Haiku, standard Sonnet, risky Opus).",
+    you: "Check every criterion and risk gate is covered and no task needs something only you can give (an account, a key, a purchase). Approve to start building.",
+    sample: "- id: T-01\n  title: Create sessions table migration\n  proves: [AC-01]\n  kind: risky   # migration\n  model: opus\n  effort: high\n- id: T-02\n  title: Sign-in form copy\n  kind: mechanical\n  model: haiku" },
+  bplan: { name: "Plan", who: "task-planner", skill: "plan-tasks", model: "Sonnet · high", file: "tasks.yaml", gate: true,
+    does: "Small tasks with model + effort each. The first one reproduces the bug as a failing test; the last re-runs the repro and every “must keep working” check.",
+    you: "Check the tasks, then approve to start the fix.",
+    sample: "- id: T-01\n  title: Failing test — QR prints below 3 cm\n- id: T-02\n  title: Set QR minimum size\n- id: T-03\n  title: Re-run repro + unchanged checks" },
+  build: { name: "Build", who: "builder → qa", skill: "build-task → review-task", model: "per task (Haiku / Sonnet / Opus)", file: "task-reviews/T-01.md …", gate: false,
+    does: "For each task: the builder writes the code (one commit per task, pushed to the branch); qa checks it and re-runs the check. A fail goes back with a stronger model or effort, up to 2 retries.",
+    you: null,
+    sample: "# Task review — T-02: Sign-in endpoint\n**Result:** PASS\n| Done-when | pnpm test auth | pass |\n| Tech design | matches POST /auth/sign-in | pass |" },
+  verify: { name: "Verify", who: "qa", skill: "verify-work", model: "Sonnet · medium", file: "verification.md", gate: true,
+    does: "Checks every acceptance criterion and every risk-gate criterion on the running system, runs all tests, lint and typecheck, and checks the architecture docs were updated.",
+    you: "Read the pass/fail tables. Approve to close: a pull request is opened. Then you are asked whether to merge into main.",
+    sample: "**Result:** PASS\n| AC-01 | IS-001 | pass | e2e sign-in |\n| AC-02 | IS-001 | pass | API lockout test |\n\n## Risk gates\n| R-001 | lockout covered by a passing test | ✓ |" },
+};
+
+const FLOWS = {
+  feature: ["intake", "spec", "grill", "td", "rtd", "tda", "plan", "build", "verify"],
+  bugfix:  ["bintake", "bspec", "grill", "td", "rtd", "tda", "bplan", "build", "verify"],
+};
+
+const state = { wf: "feature", arch: "yes", size: "BIG", sel: "intake", step: -1 };
+
+function isSkipped(id) {
+  const s = S[id];
+  if (s.arch && state.arch === "no") return true;
+  if (s.bigOnly && state.size === "SMALL") return true;
+  return false;
+}
+function active() { return FLOWS[state.wf].filter(id => !isSkipped(id)); }
+
+function render() {
+  const flow = document.getElementById("flow");
+  flow.innerHTML = "";
+  const ids = FLOWS[state.wf];
+  const act = active();
+  ids.forEach((id, i) => {
+    const s = S[id], skipped = isSkipped(id);
+    const pos = act.indexOf(id);
+    const b = document.createElement("button");
+    b.className = "stage" + (skipped ? " skipped" : "") + (state.sel === id ? " selected" : "")
+      + (!skipped && state.step >= 0 && pos < state.step ? " done" : "")
+      + (!skipped && pos === state.step ? " current" : "");
+    let tag;
+    if (skipped) tag = `<span class="tag skip">skipped</span>`;
+    else if (s.gate) tag = `<span class="tag gate">✋ approve</span>`;
+    else tag = `<span class="tag auto">automatic</span>`;
+    b.innerHTML = `<div class="n">${skipped ? "—" : (pos + 1) + " / " + act.length}</div>
+      <div class="name">${s.name}</div><div class="who">${s.who}</div>${tag}`;
+    b.onclick = () => { state.sel = id; render(); };
+    flow.appendChild(b);
+    if (i < ids.length - 1) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→"; flow.appendChild(a); }
+  });
+  renderCard(); renderStatus();
+}
+
+function renderCard() {
+  const id = state.sel, s = S[id], skipped = isSkipped(id);
+  let why = "";
+  if (skipped && s.arch) why = `<p class="sub">Skipped: you answered “no” to “Does this touch architecture?” (UI-only work). Recorded in <code>state.yaml</code>.</p>`;
+  else if (skipped && s.bigOnly) why = `<p class="sub">Skipped: the design is SMALL, so it goes straight to your approval.</p>`;
+  const you = s.you
+    ? `<div class="you"><b>You:</b> ${s.you}</div>`
+    : `<div class="you none"><b>You:</b> nothing — unless a task fails twice or a spec gap comes up.</div>`;
+  document.getElementById("card").innerHTML = `
+    <h3>${s.name}${s.gate ? " ✋" : ""}</h3>
+    <div class="sub">${s.lock ? "Approval locks the " + s.lock + "." : s.gate ? "Stops for your approval." : "Runs without stopping."}</div>
+    ${why}
+    <dl><dt>Agent</dt><dd>${s.who}</dd><dt>Model</dt><dd>${s.model}</dd><dt>Skill</dt><dd><code>${s.skill}</code></dd>
+        <dt>Writes</dt><dd><code>${s.file}</code></dd><dt>What it does</dt><dd>${s.does}</dd></dl>
+    ${you}`;
+  document.getElementById("filecard").innerHTML = `
+    <h3>${s.file}</h3><div class="sub">in <code>docs/iterations/${state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase"}/</code> — example excerpt</div>
+    <div class="file">${s.sample.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>`;
+}
+
+function renderStatus() {
+  const act = active(), id0 = state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase";
+  const el = document.getElementById("status");
+  if (state.step < 0) el.textContent = `[${id0}] ${state.wf} · not started · next: /run ${state.wf} "…" --project furvie-id`;
+  else if (state.step >= act.length) el.textContent = `[${id0}] ${state.wf} · done · pull request open · next: merge into main? (asks you)`;
+  else {
+    const s = S[act[state.step]];
+    const waiting = s.gate ? "waiting on you" : "in progress";
+    const nxt = s.gate ? (s.lock ? "approve to lock the " + s.lock : "approve") : "runs on its own";
+    el.textContent = `[${id0}] ${state.wf} · stage ${state.step + 1}/${act.length} ${s.name.toLowerCase()} · ${waiting} · next: ${nxt}`;
+  }
+  document.getElementById("back").disabled = state.step < 0;
+  document.getElementById("next").disabled = state.step >= act.length;
+  document.getElementById("next").textContent = state.step < 0 ? "Start run" : state.step === act.length - 1 ? "Close" : "Next";
+}
+
+function step(d) {
+  const act = active();
+  state.step = Math.max(-1, Math.min(act.length, state.step + d));
+  if (state.step >= 0 && state.step < act.length) state.sel = act[state.step];
+  render();
+}
+document.getElementById("next").onclick = () => step(1);
+document.getElementById("back").onclick = () => step(-1);
+document.getElementById("reset").onclick = () => { state.step = -1; state.sel = FLOWS[state.wf][0]; render(); };
+
+function seg(id, key) {
+  const el = document.getElementById(id);
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    state[key] = b.dataset.v;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    if (key === "wf") state.sel = FLOWS[state.wf][0];
+    if (!FLOWS[state.wf].includes(state.sel)) state.sel = FLOWS[state.wf][0];
+    state.step = -1;
+    document.querySelectorAll("#size button").forEach(x => x.disabled = state.arch === "no");
+    render();
+  });
+}
+seg("wf", "wf"); seg("arch", "arch"); seg("size", "size");
+
+const QUIZ = [
+  ["A new table for pet vaccinations", "BIG"],
+  ["An optional “nickname” field on pets", "SMALL"],
+  ["A new endpoint GET /pets/:id/qr", "BIG"],
+  ["An index on pets.owner_id", "SMALL"],
+  ["Return “breed” in an existing response", "SMALL"],
+  ["Let groomers see pets (new role)", "BIG"],
+  ["Rename a column that has data", "BIG"],
+  ["A nightly job that cleans expired codes", "BIG"],
+];
+const qz = document.getElementById("quiz");
+QUIZ.forEach(([t, ans]) => {
+  const d = document.createElement("div"); d.className = "q";
+  d.innerHTML = `<div class="t">${t}</div><div class="a">
+    <button class="btn" data-v="BIG"><span class="pill big">BIG</span></button>
+    <button class="btn" data-v="SMALL"><span class="pill small">SMALL</span></button></div><div class="r"></div>`;
+  d.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const r = d.querySelector(".r"), ok = b.dataset.v === ans;
+    r.className = "r " + (ok ? "right" : "wrong");
+    r.textContent = ok ? (ans === "BIG" ? "Right — AI review, then your approval." : "Right — your approval only.")
+                       : `It’s ${ans}.` + (ans === "BIG" ? " If unsure, it’s always BIG." : "");
+  });
+  qz.appendChild(d);
+});
+
+render();
+</script>
+</body>
+</html>

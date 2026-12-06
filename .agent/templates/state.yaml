@@ -1,0 +1,54 @@
+# docs/iterations/<version-id>/state.yaml — written only by the Orchestrator.
+id: <version-id>                # e.g. FID-0.1.0-owner-login
+version: <x.y.z>                # MAJOR (release) . MINOR (feature number) . PATCH (iteration of that feature)
+feature: <feature slug>
+title: <title>
+project: <name>
+workflow: feature               # file in $KIT/workflows/
+research: false                 # true when started with --research
+status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
+stage: intake                   # current stage id from the workflow
+created: <date>
+updated: <date>
+
+stages:                         # one entry per stage, filled as you go
+  - id: intake
+    status: in_progress         # pending | in_progress | waiting_gate | approved | skipped
+    model: sonnet
+    effort: medium
+    agent_runs: 0
+    outputs: []
+    gate:
+      required: true
+      result: null              # approved | changes_requested
+      by: null                  # human's exact words
+      at: null
+
+pending_questions: []           # questions asked to the human, not yet answered
+open_gaps: []                   # spec gaps raised during build: {task, gap, raised_at}
+
+git:
+  branch: <workflow>/<version-id>
+  base: main                    # main, or another work branch if stacked
+  stacked_on: null              # iteration id, if the human chose to stack
+  pr: null                      # pull request url at close
+  merged: false
+
+spec_version: null              # e.g. v3 — one version for all spec files of this iteration
+spec_locked_at: null
+
+tech_design:                    # decided at the grill-spec gate
+  needed: null                  # true | false — "does this touch architecture?"
+  answer: null                  # human's exact words
+  size: null                    # BIG | SMALL (from tech-design.md)
+  reviewed: false               # true after review-tech-design (BIG only)
+  version: null
+  locked_at: null
+
+build:
+  tasks_total: 0
+  tasks_done: 0
+  current_task: null
+
+log:                            # short, append-only; one line per gate
+  - <date> created

@@ -1,0 +1,30 @@
+---
+name: review-task
+description: Review one built task before it is marked done — re-run its done-when check, check the diff against the task, the cited acceptance criteria, the constitution and the project rules. Use in the build loop after each Builder run; QA agent only.
+---
+
+# QA review (per task)
+
+## Steps
+
+1. Read the task in `tasks.yaml`, its `proves` ACs in the spec, and the project rules.
+2. Look at the task's commit diff (the `commit` field in `tasks.yaml`; on a retry, all of the task's
+   commits).
+3. Check, in this order:
+   1. **Done-when** — run it yourself. Fails → MUST-FIX.
+   2. **Scope** — diff touches only the task's files/area. Extra changes → MUST-FIX (or ask).
+   3. **ACs** — the change actually makes each `proves` AC true, including its error cases.
+   4. **Tech design** — tables, fields, modules, endpoints and auth match the locked
+      `tech-design.md`. Anything architectural not in it → MUST-FIX (spec gap).
+   5. **Rules** — constitution + project rules (layers, naming, migrations, env vars…). Each
+      violation cites the rule.
+   6. **Safety** — secrets, auth/ownership checks, input validation, personal data not in the
+      spec.
+   7. **Tests** — the behaviour the task adds is covered where the project expects tests.
+4. Fill `$KIT/templates/task-review.md` → `docs/iterations/<version-id>/task-reviews/<task id>.md`
+   (e.g. `T-01.md`; on a retry, overwrite it and raise the attempt number).
+5. Return `pass` (no MUST-FIX) or `fail` with findings.
+
+## Done when
+
+- Checks were run by you, findings cite a rule/AC/check, file written.

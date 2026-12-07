@@ -11,7 +11,9 @@ Definitions of architecture, BIG and SMALL: constitution §13.
 ## Steps
 
 1. Read the locked spec (`intent-specs.md` + `capabilities.md`, or `bugfix-spec.md`), `grill-log.md`, `project.yaml`, project rules, and the
-   `docs/architecture/` files the change touches. Look at the existing code in those areas
+   `docs/architecture/` files the change touches, and the `$KIT/rules/coding/` guidelines for the
+   project's stack (tables follow `postgres-typeorm-guidelines.md` §1: UUID keys, timestamps,
+   indexes, unique rules; endpoints follow `nestjs-guidelines.md` §4). Look at the existing code in those areas
    (Grep/Glob) so names and placement match what is there.
 2. Fill the template — only the sections the change needs; write "no change" for the rest:
    - **Data** — tables, fields (type, nullable, default), relations, delete rules, indexes,

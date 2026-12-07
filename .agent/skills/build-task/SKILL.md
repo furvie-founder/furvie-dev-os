@@ -9,7 +9,13 @@ description: Build exactly one task from tasks.yaml — read the cited spec part
 
 1. **Load** — your task from `tasks.yaml`, the spec sections for its `proves` ACs, the
    `tech-design.md` items for those ACs (if there is a design), `project.yaml`
-   and project rules.
+   and project rules. Then the coding rules:
+   - task has a `skill` → `$KIT/skills/<skill>/SKILL.md`, `$KIT/rules/coding/typescript-guidelines.md`
+     and every guideline file the skill names in its "Follows" line;
+   - `skill: none` and the task changes code → `typescript-guidelines.md` plus the guidelines
+     for the app's `kind` (`nestjs` → `nestjs-guidelines.md`);
+   - `skill: none` and only docs or config → no coding rules.
+   Follow the skill's steps; its "Never" list is binding.
 2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense
    against the real code. If it does not → `STATUS: spec_gap` or `blocked`, stop.
 3. **Plan (short)** — 3–6 lines: what you will change and why. If the plan needs anything not in

@@ -15,6 +15,10 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    - `id` (T-01…), `title` (imperative, one line)
    - `depends_on` (task ids) — only real dependencies
    - `app` (from `project.yaml > apps`) and `files` (real paths, new or existing)
+   - `skill` — the coding skill that matches the work and `project.yaml > stack`, from
+     `$KIT/CODING-KIT.md` (e.g. a new table → `typeorm-add-entity`, a new route →
+     `nestjs-add-endpoint`, the monorepo → `turborepo-setup`). `none` for docs and config tasks.
+     Never invent a skill; if the work needs one that does not exist, say so in the report.
    - `proves` — AC ids this task makes true (can be empty for pure setup)
    - `done_when` — a command or an observable check (e.g. a test command from
      `project.yaml > commands`, or `GET /items/:id returns 404 for another user's item`)

@@ -8,6 +8,7 @@ tasks:
   - id: T-01
     title: <imperative, one line>
     app: <app name from project.yaml>
+    skill: <coding skill from CODING-KIT.md, or none>   # e.g. typeorm-add-entity; loads its guidelines
     wave: 1
     depends_on: []
     files:
@@ -27,6 +28,7 @@ tasks:
   - id: T-02
     title: End-to-end check of all acceptance criteria
     app: <app name>
+    skill: playwright-write-e2e
     wave: 2
     depends_on: [T-01]
     files: []

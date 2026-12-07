@@ -23,8 +23,9 @@ You never write specs, tasks or code yourself — you route work, keep state and
 3. Start the stage's agent (one per `steps` entry, in order) with a brief: the project root,
    `$KIT` and `$PROJECT`, the iteration folder, stage id, the skill file
    (`$KIT/skills/<skill>/SKILL.md`), mode (if any), the input files, the output files, the ids
-   it needs (task, IS, ACs, tech-design rows) and any human answers since its last run. Nothing
-   else.
+   it needs (task, IS, ACs, tech-design rows) and any human answers since its last run. Build and
+   review briefs also give the task's coding skill path (`$KIT/skills/<skill>/SKILL.md`, or
+   none); the agent loads the matching guidelines itself (build-task step 1). Nothing else.
    **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from the
    workflow to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
    Sonnet with effort by the task's `kind`, never weaker than the builder. SMALL tech design:

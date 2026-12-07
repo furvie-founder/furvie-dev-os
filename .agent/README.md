@@ -193,8 +193,10 @@ and blocks reading `.env` files. Opening pull requests needs the GitHub CLI (`gh
 ## Limits
 
 - Workflow YAML is followed by the orchestrator's instructions, not enforced by a program.
-- There are no coding packs: tech design and build follow the project rules
-  (`projects/<name>/.agent/rules/`) and the patterns already in the code.
+- Coding rules (`rules/coding/`) and per-tool coding skills (`nestjs-*`, `typeorm-*`, …) are in
+  the kit — see `CODING-KIT.md`; each project picks its tools in `project.yaml > stack`. Backend
+  only so far (no frontend yet). Each task in `tasks.yaml` names its coding skill; the builder
+  and qa load it with its guidelines.
 - UI design from Figma or PNG mockups is not a stage yet (to be discussed); intent specs can
   link PNG mockups meanwhile.
 - Deploying is not part of the kit: workflows end at a merged pull request.

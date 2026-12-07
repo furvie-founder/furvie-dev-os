@@ -16,8 +16,10 @@ description: Review one built task before it is marked done — re-run its done-
    3. **ACs** — the change actually makes each `proves` AC true, including its error cases.
    4. **Tech design** — tables, fields, modules, endpoints and auth match the locked
       `tech-design.md`. Anything architectural not in it → MUST-FIX (spec gap).
-   5. **Rules** — constitution + project rules (layers, naming, migrations, env vars…). Each
-      violation cites the rule.
+   5. **Rules** — constitution, project rules, and the same coding rules the builder loaded
+      (build-task step 1: the task's skill, `typescript-guidelines.md` and the guidelines the
+      skill names), including the skill's checklist and "Never" list. Each violation cites the
+      rule, e.g. "postgres-typeorm §1.9: load-then-save update".
    6. **Safety** — secrets, auth/ownership checks, input validation, personal data not in the
       spec.
    7. **Tests** — the behaviour the task adds is covered where the project expects tests.

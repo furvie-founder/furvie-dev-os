@@ -16,7 +16,7 @@ tasks:
     proves: [AC-01]                        # acceptance criteria (from intent-specs.md) this task makes true
     done_when: "<command from project.yaml > commands, or an observable check>"
     size: S                                # S <30m · M <1h · L <2h
-    kind: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)
+    risk: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)
     model: sonnet                          # haiku | sonnet | opus
     effort: medium                         # low | medium | high
     needs_human: false
@@ -35,7 +35,7 @@ tasks:
     proves: [AC-01]
     done_when: "every AC check listed in intent-specs.md passes locally"
     size: S
-    kind: standard
+    risk: standard
     model: sonnet
     effort: medium
     needs_human: false

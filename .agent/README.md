@@ -79,7 +79,7 @@ IS → C → SO, and R → SO + C (constitution §14).
 | review-tech-design (BIG only) | spec-griller | review-tech-design | grill-log.md → "Tech design review" | Opus · high |
 | plan | task-planner | plan-tasks | tasks.yaml | Sonnet · high |
 | build (per task) | builder | build-task | code + commit | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
-| review (per task) | qa | review-task | task-reviews/T-01.md | Sonnet · effort by task kind, never weaker than the builder |
+| review (per task) | qa | review-task | task-reviews/T-01.md | Sonnet · effort by task risk, never weaker than the builder |
 | verify | qa | verify-work | verification.md | Sonnet · medium |
 | (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (pick it when starting Claude Code) |
 | (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
@@ -195,7 +195,7 @@ and blocks reading `.env` files. Opening pull requests needs the GitHub CLI (`gh
 - Workflow YAML is followed by the orchestrator's instructions, not enforced by a program.
 - Coding rules (`rules/coding/`) and per-tool coding skills (`nestjs-*`, `typeorm-*`, …) are in
   the kit — see `CODING-KIT.md`; each project picks its tools in `project.yaml > stack`. Backend
-  only so far (no frontend yet). Each task in `tasks.yaml` names its coding skill; the builder
+  plus Next.js / Tailwind / shadcn frontend. Each task in `tasks.yaml` names its coding skill; the builder
   and qa load it with its guidelines.
 - UI design from Figma or PNG mockups is not a stage yet (to be discussed); intent specs can
   link PNG mockups meanwhile.

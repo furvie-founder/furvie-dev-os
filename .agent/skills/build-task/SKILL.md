@@ -13,7 +13,8 @@ description: Build exactly one task from tasks.yaml — read the cited spec part
    - task has a `skill` → `$KIT/skills/<skill>/SKILL.md`, `$KIT/rules/coding/typescript-guidelines.md`
      and every guideline file the skill names in its "Follows" line;
    - `skill: none` and the task changes code → `typescript-guidelines.md` plus the guidelines
-     for the app's `kind` (`nestjs` → `nestjs-guidelines.md`);
+     for the app's `kind` (`nestjs` → `nestjs-guidelines.md`; `nextjs` → `react-`, `nextjs-`,
+     `tailwind-` and `ui-guidelines.md`);
    - `skill: none` and only docs or config → no coding rules.
    Follow the skill's steps; its "Never" list is binding.
 2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense

@@ -24,7 +24,7 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
      `project.yaml > commands`, or `GET /items/:id returns 404 for another user's item`)
    - `size` — S (<30m), M (<1h), L (<2h). Anything bigger → split.
    - `needs_human` — true if the task needs an account, a secret, a purchase or a decision.
-   - `kind`, `model`, `effort` (constitution §12.4):
+   - `risk`, `model`, `effort` (constitution §12.4):
      `mechanical` (config, rename, copy, docs) → haiku · low ·
      `standard` → sonnet · medium ·
      `risky` (auth, permissions, migrations on existing data, security, payments, concurrency)

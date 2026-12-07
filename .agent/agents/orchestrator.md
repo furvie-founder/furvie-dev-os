@@ -28,7 +28,7 @@ You never write specs, tasks or code yourself — you route work, keep state and
    none); the agent loads the matching guidelines itself (build-task step 1). Nothing else.
    **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from the
    workflow to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
-   Sonnet with effort by the task's `kind`, never weaker than the builder. SMALL tech design:
+   Sonnet with effort by the task's `risk`, never weaker than the builder. SMALL tech design:
    re-run `write-tech-design` on Sonnet · medium only if it was not already written.
 4. When the agent returns:
    - **Questions** → ask the human (max 5 at a time, multiple-choice where possible), then re-run

@@ -140,7 +140,7 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    | build task: `risky` (auth, permissions, migrations on existing data, security, payments, concurrency) | Opus · high |
    | review-task | Sonnet; effort low / medium / high for mechanical / standard / risky — never weaker than the builder |
    | code-scout | Haiku · low |
-   The task-planner sets `kind`, `model` and `effort` on every task; unsure → `standard`.
+   The task-planner sets `risk`, `model` and `effort` on every task; unsure → `standard`.
    Retry after a qa fail: raise effort one level, then the model one level
    (Haiku → Sonnet → Opus).
 5. Only read-only agents (code-scout) may run in the background. Build tasks run one

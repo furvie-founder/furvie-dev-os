@@ -97,7 +97,7 @@ stages:
       - agent: qa
         skill: review-task
         model: sonnet
-        effort: from_task_kind       # mechanical → low · standard → medium · risky → high
+        effort: from_task_risk       # mechanical → low · standard → medium · risky → high
     on_fail: retry_builder           # up to settings.max_retries; each retry escalates effort, then model
     on_spec_gap: ask_human           # amend spec / tech design (re-review changed part, re-plan) or defer
     gate:

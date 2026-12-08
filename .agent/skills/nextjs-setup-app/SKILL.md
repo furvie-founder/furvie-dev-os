@@ -1,6 +1,6 @@
 ---
 name: nextjs-setup-app
-description: "Create a Next.js (App Router) app once inside the pnpm monorepo — Tailwind v4 and the shared ui package (shadcn/ui), env schema, typed API client on the shared types package, session forwarding, error/loading/not-found pages, security headers, Vitest + Testing Library and Playwright. Use once per Next.js app (e.g. dashboard, showcase), after turborepo-setup; never on an existing app."
+description: "Create a Next.js (App Router) app once inside the pnpm monorepo — Tailwind v4 and the shared ui package (shadcn/ui) themed from the approved theme.md, env schema, typed API client on the shared types package, session forwarding, error/loading/not-found pages, security headers, Vitest + Testing Library and Playwright. Use once per Next.js app (e.g. dashboard, showcase), after turborepo-setup; never on an existing app."
 ---
 
 # Next.js — set up an app
@@ -28,11 +28,16 @@ theme. Steps only.
    `lib/api/`, `config/`).
 4. **UI package and theme** — with the `shadcn` skill (pnpm runner), set up shadcn/ui for the
    monorepo so components and the global CSS live in the ui package and this app imports them.
-   If the ui package already has them (a second app), only connect this app to it. Until the
-   design direction is approved, the theme stays the neutral default — never invent brand
-   colours here.
-5. **Fonts** — load fonts with `next/font` as CSS variables that the theme uses (the neutral
-   default until the design is approved).
+   Layout as in `shadcn-add-component`: shadcn's `ui` alias points at `src/shadcn/` (never
+   edited), our components in `src/components/`, one `cn()` in `src/lib/`, one public entry
+   `src/index.ts`. If the ui package already has them (a second app), only connect this app to it.
+   **Apply the approved `docs/product/theme.md`** (first app only): map its colour roles onto
+   shadcn's CSS variables in the ui package's global CSS (`@theme inline` for tokens without a
+   shadcn slot), pin the radius steps, shadows, motion and type-scale tokens, and build our
+   wrapper variants for its recipes (`shadcn-add-component`) — following
+   `$KIT/skills/shadcn/design-system.md` Steps 3–5 except that shadcn files are never edited.
+   No approved theme.md → stop: run `/run setup` first.
+5. **Fonts** — load theme.md's fonts with `next/font` as the CSS variables the theme uses.
 6. **Env** — `config/env.ts` with two Zod schemas (server-only and `NEXT_PUBLIC_*`): at least the
    API base URL and this app's public URL; the app fails to build/start when a value is
    missing. Add each variable to `.env.example`.
@@ -61,7 +66,7 @@ theme. Steps only.
   tokens, refuses to start with a missing env variable, and every root check passes.
 
 ## Never
-- Brand colours, fonts or a "look" before the design direction is approved.
+- Colours, fonts or sizes that are not in the approved `theme.md`.
 - `fetch` to the API outside `lib/api/`; tokens decoded in Next.js; secrets in
   `NEXT_PUBLIC_*`.
 - npm or npx in this repo — pnpm only.

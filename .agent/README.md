@@ -16,6 +16,9 @@ Interactive guide: open `.agent/workflow.html` in a browser.
 ## Workflows
 
 ```
+setup:    /run setup --project <name> [--add-app] → questions (product, apps, stack, theme)
+          → project.yaml, README, overviews, theme.md + preview ✋ (once per project / new app)
+
 feature:  intake ✋ (input → intake → iteration doc + strategic outcome)
           → spec ✋ (capabilities, intent specs, risk gates) → grill-spec ✋ (locks spec)
           → tech-design* → [review-tech-design**] → approval ✋ (locks tech design)
@@ -122,7 +125,9 @@ dev-os/                           ← start Claude Code here, always
 
 | Template | Becomes | Filled by |
 | --- | --- | --- |
-| input.md | optional form you fill; passed with `--input` | you |
+| input.md | optional form you fill; passed with `--input` (has a Design field: Figma link / images) | you |
+| README.project.md | projects/<name>/README.md | setup-project |
+| theme.md | projects/<name>/docs/product/theme.md (+ design-preview.html) | setup-project, approved by you |
 | state.yaml | iterations/<version-id>/state.yaml | orchestrator (`run`) |
 | intake.md | iterations/<version-id>/intake.md | spec-writer (`write-intake`) |
 | iteration.md | iterations/<version-id>/iteration.md | spec-writer (`write-iteration`) |
@@ -140,10 +145,12 @@ dev-os/                           ← start Claude Code here, always
 | CLAUDE.devos.md | dev-os/CLAUDE.md | install.sh (once) |
 | project.yaml | projects/<name>/.agent/project.yaml | install.sh --project, then you |
 | CLAUDE.project.md | projects/<name>/CLAUDE.md | install.sh --project |
-| docs/ (7 files) | projects/<name>/docs/ — README, product/, architecture/ | install.sh --project, then you and the builder |
+| docs/ (7 files; theme.md added by setup) | projects/<name>/docs/ — README, product/, architecture/ | install.sh --project, then you and the builder |
 
 ## How a run works
 
+0. Once per project (and per new app): `/run setup --project <name>` — answers the questions,
+   writes the project docs and theme, ✋ approval.
 1. Open Claude Code in `dev-os/` → `/run feature "Owner login" --project <name>` plus your text
    (or `--input file.md`). Upgrade: `--upgrades FID-0.1.0-owner-login`. Bug: `/run bugfix …`.
 2. The main session becomes the **orchestrator**: proposes the version id and confirms it with

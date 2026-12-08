@@ -1,6 +1,6 @@
 ---
 name: run
-description: Start or resume a development workflow in the current project. Use when the human says "/run feature <title>", "/run bugfix <title>", "/run resume <version-id>", or asks to start, continue or check a piece of development work. Makes this session the Orchestrator.
+description: Set up a project, or start or resume a development workflow in it. Use when the human says "/run setup --project <name>", "/run feature <title>", "/run bugfix <title>", "/run resume <version-id>", or asks to start, continue or check a piece of development work. Makes this session the Orchestrator.
 ---
 
 # /run — start or resume a workflow
@@ -13,6 +13,7 @@ the run.
 
 | Command | Does |
 | --- | --- |
+| `/run setup --project <name> [--add-app]` | Set up a new project, fill gaps in an existing one, or add an app (see below) |
 | `/run feature "<title>" --project <name>` + your text | New feature (next feature number); your text becomes `input.md` |
 | `/run feature "<title>" --project <name> --input <file>` | Same, input from a filled input template or any file |
 | `/run feature "<title>" --project <name> --upgrades <version-id>` | Upgrade of an existing feature (next PATCH of it) |
@@ -21,6 +22,17 @@ the run.
 | `/run resume <version-id>` | Continue an iteration from its `state.yaml` |
 | `/run status [--project <name>]` | List open iterations and their stage |
 | `/run list` | List available workflows (shared + project overrides) |
+
+## Set up a project
+
+`/run setup --project <name> [--add-app]` — run in the main session, no subagent, no iteration
+folder, no branch:
+1. Claude Code must be running in `dev-os/`. `projects/<name>/` missing → `./.agent/install.sh
+   --project <name>` first (ask before running it).
+2. Follow `$KIT/skills/setup-project/SKILL.md` (it picks new / fill / add-app mode and asks the
+   questions).
+3. ✋ Show what it wrote (and the theme preview); wait for approval. Only after approval commit the
+   docs on `main` of the project repo (`git -C projects/<name> …`). Never push without asking.
 
 ## Start a new iteration
 

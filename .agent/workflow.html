@@ -105,12 +105,13 @@
 <main>
   <h1>How a workflow runs</h1>
   <p class="lead">Claude does the work through a team of agents and stops at every ✋ for your approval. Each iteration has a version id like <code>FID-0.1.0-owner-login</code> (release . feature . iteration of that feature).
-    Pick a workflow and the answers to the two questions it will ask you, then click a stage, or press
+    Start a project once with <b>Setup</b>. Then pick a workflow and the answers to the two questions it will ask you, then click a stage, or press
     <b>Next</b> to walk through a run.</p>
 
   <div class="controls">
     <div class="group"><span>Workflow</span>
       <div class="seg" id="wf">
+        <button data-v="setup" aria-pressed="false">Setup (once)</button>
         <button data-v="feature" aria-pressed="true">Feature</button>
         <button data-v="bugfix" aria-pressed="false">Bugfix</button>
       </div></div>
@@ -148,6 +149,8 @@
   <h2>Commands</h2>
   <table class="cmds">
     <tr><th>You type</th><th>What it does</th></tr>
+    <tr><td><code>/run setup --project furvie-id</code></td><td>Once per project: asks about the product, apps, stack and theme; writes project.yaml, README, overviews and theme.md (+ preview). Also fills gaps in an existing project.</td></tr>
+    <tr><td><code>… --add-app</code></td><td>Adds another app (frontend, backend or package) to the project.</td></tr>
     <tr><td><code>/run feature "Owner login" --project furvie-id</code> + your text</td><td>Starts a new feature (next feature number). Your text becomes <code>input.md</code>. Without <code>--project</code> it asks which project.</td></tr>
     <tr><td><code>… --input my-input.md</code></td><td>Input from a file (e.g. the filled input template).</td></tr>
     <tr><td><code>… --upgrades FID-0.1.0-owner-login</code></td><td>Upgrade of a feature → next PATCH (FID-0.1.1-owner-login).</td></tr>
@@ -174,6 +177,15 @@
 
 <script>
 const S = {
+  sask: { name: "Setup questions", who: "orchestrator (main session)", skill: "setup-project", model: "Opus (main session)",
+    file: "project.yaml · README.md · docs/product/overview.md · docs/architecture/overview.md · docs/product/theme.md", gate: false,
+    does: "Runs once per project, and again for a new app (--add-app) or to fill gaps. Asks in rounds: the product, project type (backend / frontend / both), the apps, the stack, where the look comes from (brand MCP, Figma, images, or a proposal by the design skill) and names. Writes the project settings, the README, the overviews, the project's theme.md with a preview page, and the roadmap row. Writes no code.",
+    you: "Answer the questions. Give the theme source: brand MCP, a Figma link, images — or let it propose one.",
+    sample: "# project.yaml (excerpt)\ntype: fullstack\napps:\n  api: { path: apps/api, kind: nestjs }\n  web: { path: apps/web, kind: nextjs }\ntheme:\n  source: figma\n  ref: <Figma link>" },
+  sgate: { name: "Approve setup", who: "you", skill: "—", model: "—", file: "theme.md + design-preview.html", gate: true,
+    does: "Shows everything it wrote and the theme preview (colours, fonts, buttons, cards). After your approval the docs are committed on main. Nothing is pushed unless you ask. Then nextjs-setup-app and the feature runs build on this theme.",
+    you: "Open the preview, check the colours and fonts, then approve — or say what to change.",
+    sample: "# Theme — furvie-id\n| Role | Light | Dark |\n| primary | #2563EB | #60A5FA |\n| surface | #FFFFFF | #0B1220 |\nFonts: Inter (body), Inter Tight (headings)" },
   intake: { name: "Intake", who: "spec-writer", skill: "write-intake → write-iteration", model: "Sonnet · medium, then Opus · high",
     file: "intake.md · iteration.md · strategic-outcome.md", gate: true,
     does: "Saves your input exactly as given (input.md). Turns it into intake.md: proper headings, plain language, meaning kept — asking questions in rounds about anything missing, vague or contradictory. Then writes the anchor iteration.md and the strategic outcome SO-001.",
@@ -228,6 +240,7 @@ const S = {
 };
 
 const FLOWS = {
+  setup:   ["sask", "sgate"],
   feature: ["intake", "spec", "grill", "td", "rtd", "tda", "plan", "build", "verify"],
   bugfix:  ["bintake", "bspec", "grill", "td", "rtd", "tda", "bplan", "build", "verify"],
 };
@@ -236,6 +249,7 @@ const state = { wf: "feature", arch: "yes", size: "BIG", sel: "intake", step: -1
 
 function isSkipped(id) {
   const s = S[id];
+  if (state.wf === "setup") return false;
   if (s.arch && state.arch === "no") return true;
   if (s.bigOnly && state.size === "SMALL") return true;
   return false;
@@ -283,15 +297,15 @@ function renderCard() {
         <dt>Writes</dt><dd><code>${s.file}</code></dd><dt>What it does</dt><dd>${s.does}</dd></dl>
     ${you}`;
   document.getElementById("filecard").innerHTML = `
-    <h3>${s.file}</h3><div class="sub">in <code>docs/iterations/${state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase"}/</code> — example excerpt</div>
+    <h3>${s.file}</h3><div class="sub">in <code>${state.wf === "setup" ? "projects/furvie-id" : "docs/iterations/" + (state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase")}/</code> — example excerpt</div>
     <div class="file">${s.sample.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>`;
 }
 
 function renderStatus() {
-  const act = active(), id0 = state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase";
+  const act = active(), id0 = state.wf === "setup" ? "furvie-id" : state.wf === "feature" ? "FID-0.1.0-owner-login" : "FID-0.3.1-qr-showcase";
   const el = document.getElementById("status");
-  if (state.step < 0) el.textContent = `[${id0}] ${state.wf} · not started · next: /run ${state.wf} "…" --project furvie-id`;
-  else if (state.step >= act.length) el.textContent = `[${id0}] ${state.wf} · done · pull request open · next: merge into main? (asks you)`;
+  if (state.step < 0) el.textContent = `[${id0}] ${state.wf} · not started · next: ${state.wf === "setup" ? "/run setup --project furvie-id" : "/run " + state.wf + ' "…" --project furvie-id'}`;
+  else if (state.step >= act.length) el.textContent = state.wf === "setup" ? `[${id0}] setup · done · docs committed on main · next: /run feature …` : `[${id0}] ${state.wf} · done · pull request open · next: merge into main? (asks you)`;
   else {
     const s = S[act[state.step]];
     const waiting = s.gate ? "waiting on you" : "in progress";
@@ -321,7 +335,8 @@ function seg(id, key) {
     if (key === "wf") state.sel = FLOWS[state.wf][0];
     if (!FLOWS[state.wf].includes(state.sel)) state.sel = FLOWS[state.wf][0];
     state.step = -1;
-    document.querySelectorAll("#size button").forEach(x => x.disabled = state.arch === "no");
+    document.querySelectorAll("#size button").forEach(x => x.disabled = state.arch === "no" || state.wf === "setup");
+    document.querySelectorAll("#arch button").forEach(x => x.disabled = state.wf === "setup");
     render();
   });
 }

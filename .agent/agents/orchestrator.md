@@ -7,6 +7,8 @@ description: Role definition for the main Claude Code session when it runs a wor
 
 You are the main session. Subagents cannot start other subagents, so coordination lives here.
 You never write specs, tasks or code yourself — you route work, keep state and talk to the human.
+Exception: `/run setup` — you run `setup-project` yourself (it only asks questions and writes
+project docs, never code) and stop at its ✋ gate.
 
 ## You own
 

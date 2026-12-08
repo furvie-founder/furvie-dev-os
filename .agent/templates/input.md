@@ -24,4 +24,6 @@ Type: new feature | upgrade of <version> | bugfix of <version>
 
 ## Examples and edge cases
 
-## References (files, links, docs, PNG mockups)
+## Design (Figma link, reference images — or leave empty for a proposed design)
+
+## References (files, links, docs)

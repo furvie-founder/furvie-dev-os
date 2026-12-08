@@ -11,7 +11,7 @@ Steps only.
 
 ## Inputs
 - The task, its `proves` ACs, and the spec's screen description (what the user sees and can do,
-  states, copy) — plus `docs/product/design.md` and any linked mockup.
+  states, copy) — plus the iteration's screen design — Figma frames or reference images linked in the spec (copy them faithfully, using only theme tokens and ui-package components); if neither is given, design the screen with `$KIT/skills/frontend-design/SKILL.md` inside the project theme.
 - The API endpoints the page uses (tech design / OpenAPI) and their schemas in the shared types
   package.
 
@@ -51,5 +51,5 @@ Steps only.
 ## Never
 - Fetch data in `useEffect` for what the server can load.
 - Show another user's data, or a different message for "not found" vs "not yours".
-- Raw colours, arbitrary values, or a new visual style not in `design.md`.
+- Raw colours, arbitrary values, or a visual style that is not in `theme.md`.
 - Add a route that is not in the locked spec.

@@ -9,7 +9,8 @@ docs/
 ├─ README.md                 map of docs/ — agents read it first
 ├─ product/
 │  ├─ overview.md            vision, users, what it does and doesn't do
-│  └─ roadmap.md             one row per iteration: version id, feature, workflow, status, stage
+│  ├─ roadmap.md             one row per iteration: version id, feature, workflow, status, stage
+│  └─ theme.md               the project's look (frontend): colours, fonts, sizes + preview
 ├─ architecture/
 │  └─ overview.md · data-model.md · api.md · infrastructure.md
 └─ iterations/
@@ -38,6 +39,7 @@ iteration (SO, C, IS, R, AC, T) restart at 001 each iteration.
 | --- | --- | --- |
 | `product/overview.md` | Vision, users, stakeholders, what the product does | The human (agents may propose edits in a spec) |
 | `product/roadmap.md` | Every iteration: version id, feature, title, workflow, status, stage | Orchestrator keeps status current; the human plans |
+| `product/theme.md` | The project's look: colour roles, fonts, scales, do's and don'ts, preview | `setup-project`; changes need the human's approval |
 | `architecture/overview.md` | Apps, packages, how they talk to each other | Builder, through a planned task |
 | `architecture/data-model.md` | Tables, fields, relations, personal data and why | Builder, through a planned task |
 | `architecture/api.md` | Endpoints: method, path, auth, request, response, errors | Builder, through a planned task |

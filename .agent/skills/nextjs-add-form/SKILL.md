@@ -12,6 +12,7 @@ rules: `FieldGroup`, `Field`, `data-invalid` / `aria-invalid`). Steps only.
 ## Inputs
 - The task, its `proves` ACs, the spec's fields (label, type, required, limits, help text) and
   copy, and the API endpoint the form submits to with its designed error codes.
+- The form's screen design: the iteration's screen design — Figma frames or reference images linked in the spec (copy them faithfully, using only theme tokens and ui-package components); if neither is given, design the screen with `$KIT/skills/frontend-design/SKILL.md` inside the project theme.
 - The request schema in the shared types package (the same one the API validates with).
 
 ## Steps

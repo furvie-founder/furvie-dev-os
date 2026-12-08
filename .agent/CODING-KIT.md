@@ -1,5 +1,10 @@
 # Coding kit — backend, database, frontend, auth, storage, testing
 
+## Project setup
+`setup-project` (workflow skill, `/run setup`) asks the human about the product, apps, stack and
+theme, and writes `project.yaml`, the README, the overviews and `docs/product/theme.md`. The
+coding skills below then build it.
+
 ## Naming rule
 - Coding skills are **tool first, then the action**: `<tool>-<action>[-<thing>]` —
   `nestjs-add-feature`, `typeorm-add-migration`, `vitest-write-unit`. (Workflow skills stay
@@ -20,7 +25,7 @@
 | `rules/coding/tailwind-guidelines.md` | tasks touching UI styling |
 | `rules/coding/ui-guidelines.md` | tasks touching any screen (qa reviews UI against it) |
 
-## Skills (steps) — 19
+## Skills (steps) — 20
 | Skill | Tool | Used for |
 | --- | --- | --- |
 | turborepo-setup | pnpm + Turborepo | Create the monorepo once: workspace, Node LTS (.nvmrc), shared config and types packages, root scripts |
@@ -37,10 +42,11 @@
 | vitest-write-unit | Vitest | Unit and API route tests (backend) |
 | vitest-write-component | Vitest + Testing Library | UI tests: components, forms, Server Actions, every state |
 | playwright-write-e2e | Playwright | Journey tests |
-| nextjs-setup-app | Next.js | Create a Next.js app in the monorepo (once per app): ui package, env, API client, states, tests |
+| nextjs-setup-app | Next.js | Create a Next.js app in the monorepo (once per app): ui package themed from `theme.md`, env, API client, states, tests |
 | nextjs-add-page | Next.js | One page/screen with its data, loading, empty, error and not-found states |
 | nextjs-add-form | Next.js | One form: shared schema, Server Action, field errors, pending/success |
-| frontend-design | Anthropic (as is) | Decide the visual direction once (palette, type, layout) → `docs/product/design.md`, approved by the human; used again only for special public pages |
+| shadcn-add-component | shadcn/ui | Shared component in the ui package: as is, our wrapper, or a product component — shadcn files never edited |
+| frontend-design | Anthropic (as is) | Design method: proposes a theme in `setup-project` when none is given, and designs a screen when an iteration has no Figma or images |
 | shadcn | shadcn/ui (as is) | Ready-made accessible components themed by our tokens; CLI, docs and component rules |
 
 Skills marked "as is" are copied unchanged from their authors (licences inside their folders);
@@ -85,5 +91,4 @@ conventions:
 - `write-tech-design`: follow `postgres-typeorm-guidelines.md` §1 when planning tables.
 
 ## Not included yet
-Design wrapper and theme skills (`design-create-direction`, `tailwind-setup-theme`),
-`ui-add-component`; CQRS, domain events, admin-app skills.
+CQRS, domain events, admin-app skills.

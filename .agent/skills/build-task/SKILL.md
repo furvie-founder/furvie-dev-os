@@ -17,6 +17,8 @@ description: Build exactly one task from tasks.yaml — read the cited spec part
      `tailwind-` and `ui-guidelines.md`);
    - `skill: none` and only docs or config → no coding rules.
    Follow the skill's steps; its "Never" list is binding.
+   **On a retry**, first read qa's review (`task-reviews/<task>.md`) and fix every MUST-FIX it
+   lists — nothing else.
 2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense
    against the real code. If it does not → `STATUS: spec_gap` or `blocked`, stop.
 3. **Plan (short)** — 3–6 lines: what you will change and why. If the plan needs anything not in

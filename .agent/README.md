@@ -82,13 +82,14 @@ IS → C → SO, and R → SO + C (constitution §14).
 | review-tech-design (BIG only) | spec-griller | review-tech-design | grill-log.md → "Tech design review" | Opus · high |
 | plan | task-planner | plan-tasks | tasks.yaml | Sonnet · high |
 | build (per task) | builder | build-task | code + commit | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
-| review (per task) | qa | review-task | task-reviews/T-01.md | Sonnet · effort by task risk, never weaker than the builder |
+| review (per task) | qa | review-task | task-reviews/T-01.md | same as the builder's last run, never below Sonnet |
 | verify | qa | verify-work | verification.md | Sonnet · medium |
 | (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (pick it when starting Claude Code) |
 | (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
 
-A retry after a qa fail raises the effort one level, then the model one level (Haiku → Sonnet →
-Opus). Full table: constitution §12.4.
+A retry after a qa fail gets qa's full findings and raises the effort one level, then the model
+one level (Haiku → Sonnet → Opus). At Opus · high nothing can be raised: one retry, then it asks
+you. Full table: constitution §12.4.
 
 ## Where it goes
 
@@ -161,7 +162,7 @@ dev-os/                           ← start Claude Code here, always
    After the spec is locked you're asked whether it touches architecture; if yes, a tech design
    is written (and reviewed when BIG) and locked before planning.
 5. Build: next ready task → builder (`build-task`) → qa (`review-task`) → done, or back to the
-   builder (max 2 retries, each one stronger, then it asks you).
+   builder with qa's findings (max 2 retries, each one stronger; at Opus · high only 1; then it asks you).
 6. qa (`verify-work`) checks every acceptance criterion and every risk gate → `verification.md`
    → you close it; a pull request is opened.
 7. If the iteration changed apps, data, API or infrastructure, a planned task updates

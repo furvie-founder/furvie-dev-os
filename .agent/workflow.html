@@ -230,7 +230,7 @@ const S = {
     you: "Check the tasks, then approve to start the fix.",
     sample: "- id: T-01\n  title: Failing test — QR prints below 3 cm\n- id: T-02\n  title: Set QR minimum size\n- id: T-03\n  title: Re-run repro + unchanged checks" },
   build: { name: "Build", who: "builder → qa", skill: "build-task → review-task", model: "per task (Haiku / Sonnet / Opus)", file: "task-reviews/T-01.md …", gate: false,
-    does: "For each task: the builder loads the task's coding skill and its guidelines, then writes the code (one commit per task, pushed to the branch); qa checks it against the same rules and re-runs the check. A fail goes back with a stronger model or effort, up to 2 retries.",
+    does: "For each task: the builder loads the task's coding skill and its guidelines, then writes the code (one commit per task, pushed to the branch); qa checks it against the same rules and re-runs the check. qa uses the builder's model (at least Sonnet). A fail goes back with qa's full findings and a stronger effort or model, up to 2 retries — only 1 if it already ran on Opus · high — then it asks you.",
     you: null,
     sample: "# Task review — T-02: Sign-in endpoint\n**Result:** PASS\n| Done-when | pnpm test auth | pass |\n| Tech design | matches POST /auth/sign-in | pass |" },
   verify: { name: "Verify", who: "qa", skill: "verify-work", model: "Sonnet · medium", file: "verification.md", gate: true,

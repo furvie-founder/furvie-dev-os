@@ -30,7 +30,8 @@ project docs, never code) and stop at its ✋ gate.
    none); the agent loads the matching guidelines itself (build-task step 1). Nothing else.
    **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from the
    workflow to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
-   Sonnet with effort by the task's `risk`, never weaker than the builder. SMALL tech design:
+   the same model and effort the builder last ran with (after any retry escalation), never
+   below Sonnet — so a risky Opus task is reviewed on Opus. SMALL tech design:
    re-run `write-tech-design` on Sonnet · medium only if it was not already written.
 4. When the agent returns:
    - **Questions** → ask the human (max 5 at a time, multiple-choice where possible), then re-run
@@ -71,16 +72,15 @@ project docs, never code) and stop at its ✋ gate.
 2. Builder (`build-task`) → QA (`review-task`) for that task.
 3. Before starting the builder, set the task to `building` in `tasks.yaml`.
    QA pass → mark `done`, commit the work-folder changes (`docs(<iteration-id>): <task id> reviewed`)
-   and push. QA fail → back to Builder with QA's findings. After `max_retries`
-   failures, stop and ask the human.
+   and push. QA fail → back to Builder with QA's full findings (see Retry escalation). After
+   `max_retries` failures — or two at Opus · high — stop and ask the human.
 4. Respect the per-task gate setting in the workflow (`gate_each_task`).
 5. When no task is ready but some are not done → report the blocked chain and ask.
 
 ## Helpers
 
 - Before the spec, plan and build stages, you may start `code-scout` (cheap, read-only, can run in the background) to build a short code map, then pass paths — not file contents — in briefs.
-- **Retry escalation:** after a qa fail, re-run the builder one effort level higher; after a
-  second fail, one model higher (Haiku → Sonnet → Opus). Record it in the task.
+- **Retry escalation:** Every retry brief includes qa's full findings (the path of `task-reviews/<task>.md` and its MUST-FIX list). Escalate one step per retry: effort first, then model (Haiku → Sonnet → Opus). Already at Opus · high → nothing to raise: one retry with the findings, and a second fail goes to the human. Record the new `model`/`effort` and `attempts` in the task.
 
 ## Git
 

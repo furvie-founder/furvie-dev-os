@@ -23,6 +23,7 @@ docs/
       intent-specs.md        IS-001…: behaviour, acceptance criteria, hand-off to agents
       risks.md               R-001…: risk gates with yes/no criteria
       tech-design.md         only if architecture changes
+      design/                only if pictures were given: the pictures + design.md
       grill-log.md · tasks.yaml · task-reviews/ · verification.md · state.yaml
 ```
 

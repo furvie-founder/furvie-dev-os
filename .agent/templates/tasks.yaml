@@ -14,6 +14,7 @@ tasks:
     files:
       - <real path, new or existing>
     proves: [AC-01]                        # acceptance criteria (from intent-specs.md) this task makes true
+    design: []                             # pictures from design/design.md this task builds from (UI tasks only)
     done_when: "<command from project.yaml > commands, or an observable check>"
     size: S                                # S <30m · M <1h · L <2h
     risk: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)

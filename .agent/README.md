@@ -52,7 +52,8 @@ a locked tech design, it stops and raises a spec gap. Full rules: constitution �
 - **Intake** (`write-intake`) turns it into `intake.md`: the standard headings, plain English a
   non-technical reader understands, meaning kept (nothing added, dropped, strengthened or
   weakened), plus question rounds for anything missing, vague, contradictory or that only you can
-  decide. `--research` adds a short web research summary.
+  decide. `--research` adds a short web research summary. `--design <folder>` adds pictures
+  (screens, popups, parts; exact, layout or idea only) — see Design pictures below.
 
 ## Versions and ids
 
@@ -91,6 +92,21 @@ A retry after a qa fail gets qa's full findings and raises the effort one level,
 one level (Haiku → Sonnet → Opus). At Opus · high nothing can be raised: one retry, then it asks
 you. Full table: constitution §12.4.
 
+## Design pictures
+
+Optional. `--design <folder>` → copied to `iterations/<id>/design/`. Intake opens each picture
+once, asks what it is (screen, modal, component, section, flow) and how to use it, and writes
+`design.md` with a text description. After that:
+
+| Use | Builder | Reviewer |
+| --- | --- | --- |
+| exact (very close) | opens it | opens it and compares with a screenshot |
+| layout | opens it | text only |
+| reference (idea) | opens it | text only |
+
+Spec, plan and retries use the text only; each builder opens only its own task's pictures.
+No pictures → the design skill designs the screens inside the theme.
+
 ## Where it goes
 
 Every session starts in **`dev-os/`** — the Development OS.
@@ -126,7 +142,8 @@ dev-os/                           ← start Claude Code here, always
 
 | Template | Becomes | Filled by |
 | --- | --- | --- |
-| input.md | optional form you fill; passed with `--input` (has a Design field: Figma link / images) | you |
+| input.md | optional form you fill; passed with `--input` (has a Design field: folder of pictures) | you |
+| design.md | iterations/<version-id>/design/design.md (only with pictures) | spec-writer (`write-intake`) |
 | README.project.md | projects/<name>/README.md | setup-project |
 | theme.md | projects/<name>/docs/product/theme.md (+ design-preview.html) | setup-project, approved by you |
 | state.yaml | iterations/<version-id>/state.yaml | orchestrator (`run`) |

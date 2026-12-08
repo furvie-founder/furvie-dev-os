@@ -23,6 +23,11 @@ description: Review one built task before it is marked done — re-run its done-
    6. **Safety** — secrets, auth/ownership checks, input validation, personal data not in the
       spec.
    7. **Tests** — the behaviour the task adds is covered where the project expects tests.
+   8. **Design** (tasks with a `design` list) — by each picture's **Use** in `design/design.md`:
+      `exact` → open the picture and a screenshot of the built UI (390 px and 1280 px) and
+      compare; a visible difference in layout, spacing, size or words → MUST-FIX. `layout` and
+      `reference` → check against the Description text only (structure for `layout`; theme
+      fit for `reference`); do not open the picture.
 4. Fill `$KIT/templates/task-review.md` → `docs/iterations/<version-id>/task-reviews/<task id>.md`
    (e.g. `T-01.md`; on a retry, overwrite it and raise the attempt number).
 5. Return `pass` (no MUST-FIX) or `fail` with findings.

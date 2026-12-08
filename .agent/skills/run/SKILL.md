@@ -18,6 +18,7 @@ the run.
 | `/run feature "<title>" --project <name> --input <file>` | Same, input from a filled input template or any file |
 | `/run feature "<title>" --project <name> --upgrades <version-id>` | Upgrade of an existing feature (next PATCH of it) |
 | `/run bugfix "<title>" --project <name>` | Bugfix of a feature (asks which; next PATCH of it) |
+| add `--design <folder>` to feature or bugfix | Pictures of the screens, popups or parts (Figma / Stitch exports, reference images) |
 | add `--research` to any of the above | Web research during intake |
 | `/run resume <version-id>` | Continue an iteration from its `state.yaml` |
 | `/run status [--project <name>]` | List open iterations and their stage |
@@ -63,6 +64,13 @@ folder, no branch:
    - nothing → ask once: "Tell me what you want, in your own words — or answer my questions."
      The answers go into `input.md`.
    Answers the human gives later, during intake, are appended under `## Answers (<date>)`.
+5b. **Design pictures** (only when `--design <folder>` or the Design field names a folder or
+   files): copy the images (png, jpg, webp) into `docs/iterations/<version-id>/design/`, names
+   lower-case with dashes, originals untouched, and copy `$KIT/templates/design.md` there.
+   Pictures pasted into the chat cannot be saved — ask for a folder instead. No pictures → no
+   `design/` folder.
+   After intake fills `design.md`: for each row with a **Crop** box, save
+   `<name>.crop.png` (Python Pillow: crop by the percent box). Never re-open pictures yourself.
 6. Git, inside the project root (`git -C projects/<name> …`): if the repo has no commits or no
    `main` branch yet, stop and ask the human to approve an initial commit on `main` (and a push,
    if a remote exists). Then make sure the working tree is clean (else ask), update `main`,

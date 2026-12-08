@@ -23,8 +23,9 @@ every iteration (constitution §14).
    - **Hand-off to agents** (section 12) is the most important section: precise, complete, no
      ambiguity — a builder reads only this IS.
    - Personal data: every field named with its purpose.
-   - UI: list the states; link PNG mockups if the input has them. Behaviour in the IS wins over a
-     mockup.
+   - UI: list the states. With `design/design.md`, link each picture to its ACs (fill its **For**
+     column) from the Descriptions — do not re-open pictures. A state with no picture → an open
+     question. Behaviour in the IS wins over a picture.
 4. **Risk gates** — `R-001…`, usually 2–4. Risks that could sink the iteration first. Each names
    the SO and Cs it threatens, impact, likelihood, mitigation, and **gate criteria that are yes/no
    checkable**. An open architecture or product decision → its own gate of type "decision

@@ -154,6 +154,7 @@
     <tr><td><code>/run feature "Owner login" --project furvie-id</code> + your text</td><td>Starts a new feature (next feature number). Your text becomes <code>input.md</code>. Without <code>--project</code> it asks which project.</td></tr>
     <tr><td><code>… --input my-input.md</code></td><td>Input from a file (e.g. the filled input template).</td></tr>
     <tr><td><code>… --upgrades FID-0.1.0-owner-login</code></td><td>Upgrade of a feature → next PATCH (FID-0.1.1-owner-login).</td></tr>
+    <tr><td><code>… --design ~/Desktop/login-screens</code></td><td>Pictures of screens, popups or parts (exported from Figma / Stitch, or ideas). Intake asks what each is and whether to follow it exactly, by layout, or as an idea.</td></tr>
     <tr><td><code>… --research</code></td><td>Adds a short web research summary to the intake.</td></tr>
     <tr><td><code>/run bugfix "QR code too small" --project furvie-id</code></td><td>Starts a bugfix; asks which feature it fixes and takes its next PATCH.</td></tr>
     <tr><td><code>/run status</code></td><td>Lists open iterations and what each is waiting on.</td></tr>
@@ -188,7 +189,7 @@ const S = {
     sample: "# Theme — furvie-id\n| Role | Light | Dark |\n| primary | #2563EB | #60A5FA |\n| surface | #FFFFFF | #0B1220 |\nFonts: Inter (body), Inter Tight (headings)" },
   intake: { name: "Intake", who: "spec-writer", skill: "write-intake → write-iteration", model: "Sonnet · medium, then Opus · high",
     file: "intake.md · iteration.md · strategic-outcome.md", gate: true,
-    does: "Saves your input exactly as given (input.md). Turns it into intake.md: proper headings, plain language, meaning kept — asking questions in rounds about anything missing, vague or contradictory. Then writes the anchor iteration.md and the strategic outcome SO-001.",
+    does: "Saves your input exactly as given (input.md). Turns it into intake.md: proper headings, plain language, meaning kept — asking questions in rounds about anything missing, vague or contradictory. With --design pictures: opens each once, asks what it is and how strictly to follow it (exact, layout, idea), and writes design/design.md with a text description. Then writes the anchor iteration.md and the strategic outcome SO-001.",
     you: "Answer the questions. Check intake.md says what you meant and the outcome is right, then approve.",
     sample: "# Intake — Owner login\n\n## What\nOwners can log in with Google or with email and password.\n\n## Must have\n- Lock login after too many wrong attempts.\n\n## Nice to have\n- Log in with a one-time code sent by email.\n\n## Questions and answers\n| 1 | How many wrong attempts before the lock? | 5, for 15 minutes |" },
   bintake: { name: "Intake", who: "spec-writer", skill: "write-intake", model: "Sonnet · medium",

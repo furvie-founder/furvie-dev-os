@@ -12,7 +12,13 @@ rules: `FieldGroup`, `Field`, `data-invalid` / `aria-invalid`). Steps only.
 ## Inputs
 - The task, its `proves` ACs, the spec's fields (label, type, required, limits, help text) and
   copy, and the API endpoint the form submits to with its designed error codes.
-- The form's screen design: the iteration's screen design — Figma frames or reference images linked in the spec (copy them faithfully, using only theme tokens and ui-package components); if neither is given, design the screen with `$KIT/skills/frontend-design/SKILL.md` inside the project theme.
+- The form's design: the task's `design` pictures (rules below); no pictures → design the screen with `$KIT/skills/frontend-design/SKILL.md` inside the project theme.
+- **Design pictures** (the task's `design` list, opened once): follow each picture's **Use** in
+  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can;
+  `layout`: same structure and order, details from the theme; `reference`: the idea only,
+  designed inside the theme (`$KIT/skills/frontend-design/SKILL.md`). Always theme tokens and
+  ui-package components; a value in "Not in theme" follows the human's decision there. A
+  colour or font not in the theme and not decided → stop and ask.
 - The request schema in the shared types package (the same one the API validates with).
 
 ## Steps

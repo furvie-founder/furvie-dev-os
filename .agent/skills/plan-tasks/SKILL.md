@@ -23,6 +23,8 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    - `done_when` — a command or an observable check (e.g. a test command from
      `project.yaml > commands`, or `GET /items/:id returns 404 for another user's item`)
    - `size` — S (<30m), M (<1h), L (<2h). Anything bigger → split.
+   - `design` — the pictures this task builds from (`design/design.md` rows; the `.crop.png`
+     when there is one). Only its own pictures; empty for non-UI tasks.
    - `needs_human` — true if the task needs an account, a secret, a purchase or a decision.
    - `risk`, `model`, `effort` (constitution §12.4):
      `mechanical` (config, rename, copy, docs) → haiku · low ·

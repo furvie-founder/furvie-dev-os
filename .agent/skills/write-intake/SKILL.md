@@ -34,9 +34,19 @@ human language. Output from `$KIT/templates/intake.md`.
    `input.md`; you write each question and answer, in plain language, under "Questions and
    answers" and move the content to the right heading.
 7. "Decide later" from the human → under "Unknowns", in their words.
+8. **Design pictures** (only when `design/` exists): open each picture **once** and fill
+   `design/design.md` — the Pictures table and one Description per picture (layout, parts, exact
+   words, colours and fonts mapped to `theme.md` roles, states shown and missing). Ask the human,
+   in the same question rounds, what each picture is (screen, modal, component, section, flow)
+   and its **Use** (exact, layout, reference) unless the input already says so. When only part
+   of a picture matters, set a **Crop** box. Colours or fonts in an `exact` picture that are not
+   in `theme.md` → "Not in theme" + a question (add to theme or one-off). Spec, plan and review
+   work from this text; nobody else re-opens a picture to describe it.
 
 ## Done when
 
 - Every heading is filled or says "Not given yet"; no vague words or contradictions remain.
 - Anything open is under Unknowns because the human chose so.
 - Nothing in intake.md is absent from input.md or the human's answers.
+- With pictures: every picture has a row (What, Use) and a Description; every "Not in theme"
+  item has the human's decision.

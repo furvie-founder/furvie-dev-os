@@ -4,6 +4,7 @@
 Optional form. Write in your own words, any language, as much or as little as you like.
 Leave any section empty. Claude turns this into intake.md and asks about anything unclear.
 Pass it with: /run feature "<title>" --project <name> --input path/to/this-file.md
+Pictures: add --design path/to/folder
 -->
 
 Type: new feature | upgrade of <version> | bugfix of <version>
@@ -24,6 +25,6 @@ Type: new feature | upgrade of <version> | bugfix of <version>
 
 ## Examples and edge cases
 
-## Design (Figma link, reference images — or leave empty for a proposed design)
+## Design (folder of pictures: screens, popups, parts — exported from Figma / Stitch, or reference images. For each: exact, layout or just an idea. Empty → designed in the theme)
 
 ## References (files, links, docs)

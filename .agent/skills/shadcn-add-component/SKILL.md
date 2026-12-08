@@ -22,8 +22,14 @@ shadcn's `components.json` points its `ui` alias at `src/shadcn/`, so `add` neve
 our folder.
 
 ## Inputs
-- The task, its ACs, and the component in the spec, its Figma/images, or theme.md (purpose, variants, states,
-  content limits, behaviour).
+- The task, its ACs, and the component in the spec or theme.md (purpose, variants, states,
+  content limits, behaviour), plus the task's `design` pictures.
+- **Design pictures** (the task's `design` list, opened once): follow each picture's **Use** in
+  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can;
+  `layout`: same structure and order, details from the theme; `reference`: the idea only,
+  designed inside the theme (`$KIT/skills/frontend-design/SKILL.md`). Always theme tokens and
+  ui-package components; a value in "Not in theme" follows the human's decision there. A
+  colour or font not in the theme and not decided → stop and ask.
 - The ui package's shadcn config (`pnpm dlx shadcn@latest info --json`) and installed
   components.
 
@@ -40,7 +46,7 @@ our folder.
    - **Product component** — something shadcn doesn't have (pet card, QR badge, photo
      uploader): compose it in `components/` from shadcn parts and tokens only.
 3. **Variants** — explicit variants for real design recipes, not boolean switches
-   (`react-guidelines.md` §1.4); names from theme.md's recipes or the Figma components.
+   (`react-guidelines.md` §1.4); names from theme.md's recipes or the design pictures.
 4. **States** — default, hover, focus-visible, active, disabled, loading, error/invalid, empty,
    long and short content (`ui-guidelines.md` §4); each is visible and token-based.
 5. **Accessibility** — semantic element, accessible name, keyboard behaviour, focus ring, ARIA

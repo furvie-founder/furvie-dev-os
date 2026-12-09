@@ -6,6 +6,7 @@ title: <title>
 project: <name>
 workflow: feature               # file in $KIT/workflows/
 research: false                 # true when started with --research
+source: human                   # human | roadmap (started with /run next; intake gate may auto-pass)
 status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
 stage: intake                   # current stage id from the workflow
 created: <date>
@@ -20,7 +21,7 @@ stages:                         # one entry per stage, filled as you go
     outputs: []
     gate:
       required: true
-      result: null              # approved | changes_requested
+      result: null              # approved | changes_requested | auto_approved (roadmap intake only)
       by: null                  # human's exact words
       at: null
 

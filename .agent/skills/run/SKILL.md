@@ -1,6 +1,6 @@
 ---
 name: run
-description: Set up a project, or start or resume a development workflow in it. Use when the human says "/run setup --project <name>", "/run feature <title>", "/run bugfix <title>", "/run resume <version-id>", or asks to start, continue or check a piece of development work. Makes this session the Orchestrator.
+description: Set up a project, or start or resume a development workflow in it. Use when the human says "/run setup --project <name>", "/run next --project <name>", "/run feature <title>", "/run bugfix <title>", "/run resume <version-id>", or asks to start, continue or check a piece of development work. Makes this session the Orchestrator.
 ---
 
 # /run — start or resume a workflow
@@ -14,6 +14,7 @@ the run.
 | Command | Does |
 | --- | --- |
 | `/run setup --project <name> [--add-app]` | Set up a new project, fill gaps in an existing one, or add an app (see below) |
+| `/run next --project <name>` | Start the next `planned` roadmap row, with `input.md` built from the project's docs (see below) |
 | `/run feature "<title>" --project <name>` + your text | New feature (next feature number); your text becomes `input.md` |
 | `/run feature "<title>" --project <name> --input <file>` | Same, input from a filled input template or any file |
 | `/run feature "<title>" --project <name> --upgrades <version-id>` | Upgrade of an existing feature (next PATCH of it) |
@@ -34,6 +35,31 @@ folder, no branch:
    questions).
 3. ✋ Show what it wrote (and the theme preview); wait for approval. Only after approval commit the
    docs on `main` of the project repo (`git -C projects/<name> …`). Never push without asking.
+
+## Next from the roadmap
+
+`/run next --project <name>` — the human does not write the input; it is built from what the
+project already records.
+1. Claude Code runs in `dev-os/`; resolve the project (step 1 below).
+2. **One at a time:** any roadmap row `in progress` or `waiting on human` → show it and ask:
+   resume it (`/run resume`), or start the next one anyway (stacked on it). Never start two
+   silently.
+3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
+   Confirm in one line: "Next: <version id> — <title>. Start?" and wait for yes.
+4. **Start** it as a new iteration with the row's version id and title (steps 2–8 below), with
+   `state.yaml > source: roadmap`. Instead of asking for input, write `input.md` from:
+   - the roadmap row (title, scope, release, Notes);
+   - each `sheet: <rows>` in Notes → those rows of `docs/product/feature-sheet.md`, copied as is
+     (an .xlsx only → convert first with `python3 -I $KIT/scripts/xlsx-to-md.py`), plus the
+     sheet's "Decisions that override" list;
+   - the parts of `docs/product/overview.md` the feature touches (journey steps, "never" rules);
+   - `decide in grill: <x>` → listed under "Decide in grill" (intake does not ask these);
+   - a header line: `Source: roadmap row <version id> (auto-built <date>)`.
+   Each part is quoted with its source file; nothing is invented or reworded.
+5. **Design:** each `Stitch: <screens>` in Notes → step 5b with those screens from
+   `docs/product/design-source/` (`(_mobile)` = both versions), default **Use: exact** unless
+   the row says otherwise.
+6. Intake runs in **roadmap mode** (`write-intake`); its gate may auto-pass (constitution §4.4).
 
 ## Start a new iteration
 

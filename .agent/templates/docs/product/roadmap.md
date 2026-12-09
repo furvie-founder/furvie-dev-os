@@ -7,4 +7,7 @@ iteration folder and keeps status and stage current.
 | Version id | Feature | Title | Workflow | Status | Stage | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 
+Notes format (read by `/run next`): `<release> · Stitch: <screen folders> · sheet: <feature-sheet
+rows> · decide in grill: <open choices>` — any part may be left out. `(_mobile)` = both versions.
+
 Status: planned · in progress · waiting on human · blocked · done · cancelled

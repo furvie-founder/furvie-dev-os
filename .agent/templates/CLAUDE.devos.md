@@ -4,6 +4,7 @@ Every coding session starts here. Shared kit in `.agent/`, project repos in `pro
 
 - Always follow `.agent/rules/constitution.md`.
 - Project setup: `/run setup --project <name> [--add-app]`.
+- Next roadmap item: `/run next --project <name>`.
 - Development work: `/run feature "<title>" --project <name>`, `/run bugfix "<title>" --project <name>`,
   `/run resume <version-id>`, `/run status`, `/run list`.
 - Never decide for the human: options, a recommendation, then ask.

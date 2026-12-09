@@ -41,6 +41,10 @@ project docs, never code) and stop at its ✋ gate.
    - **Done** → check the stage's required outputs exist, update `state.yaml`, then:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask
        for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → re-run the stage.
+       **Roadmap intake** (`source: roadmap`, intake returned no questions): pass the intake
+       gate yourself (constitution §4.4), record `result: auto_approved`, `by: "roadmap, no open
+       questions"`, tell the human in one line, and carry on. At the spec gate, list the intake
+       files too; a change there re-runs intake first.
        On approval, commit the stage's work-folder files and `state.yaml` on the work branch
        (`docs(<iteration-id>): <stage> approved`) and push the branch.
      - no gate → move to the next stage.

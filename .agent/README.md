@@ -92,6 +92,15 @@ A retry after a qa fail gets qa's full findings and raises the effort one level,
 one level (Haiku → Sonnet → Opus). At Opus · high nothing can be raised: one retry, then it asks
 you. Full table: constitution §12.4.
 
+## Run the roadmap
+
+`/run next --project <name>` starts the next `planned` roadmap row. It writes `input.md` from the
+row, its feature-sheet rows (`docs/product/feature-sheet.md`; convert an .xlsx with
+`scripts/xlsx-to-md.py`) and `overview.md`, and adds the row's Stitch screens as design pictures
+(Use: exact). Intake asks only about real gaps; with none, the intake gate passes by itself and
+you first see the spec (constitution §4.4). Every other gate is unchanged. One iteration at a
+time unless you choose to stack.
+
 ## Design pictures
 
 Optional. `--design <folder>` → copied to `iterations/<id>/design/`. Intake opens each picture

@@ -34,6 +34,13 @@ human language. Output from `$KIT/templates/intake.md`.
    `input.md`; you write each question and answer, in plain language, under "Questions and
    answers" and move the content to the right heading.
 7. "Decide later" from the human → under "Unknowns", in their words.
+7b. **Roadmap mode** (`state.yaml > source: roadmap`): the input was built from the project's
+   own docs, not typed by the human. Ask only about what is **missing, vague or contradictory**
+   in those sources (rule 6) — never about what they already answer, and never the
+   "Decide in grill" items (copy them under Unknowns, marked "decide in grill"). When the
+   sources disagree, the "Decisions that override" list and `overview.md` win; anything still
+   unresolved is a question. Return `questions: none` when there are none — the orchestrator
+   then auto-passes the intake gate.
 8. **Design pictures** (only when `design/` exists): open each picture **once** and fill
    `design/design.md` — the Pictures table and one Description per picture (layout, parts, exact
    words, colours and fonts mapped to `theme.md` roles, states shown and missing). Ask the human,

@@ -151,6 +151,7 @@
     <tr><th>You type</th><th>What it does</th></tr>
     <tr><td><code>/run setup --project furvie-id</code></td><td>Once per project: asks about the product, apps, stack and theme; writes project.yaml, README, overviews and theme.md (+ preview). Also fills gaps in an existing project.</td></tr>
     <tr><td><code>… --add-app</code></td><td>Adds another app (frontend, backend or package) to the project.</td></tr>
+    <tr><td><code>/run next --project furvie-id</code></td><td>Starts the next planned roadmap row. Builds the input from the roadmap, the feature sheet and the overview, adds its Stitch screens, and skips the intake approval when nothing is unclear — you first see the spec.</td></tr>
     <tr><td><code>/run feature "Owner login" --project furvie-id</code> + your text</td><td>Starts a new feature (next feature number). Your text becomes <code>input.md</code>. Without <code>--project</code> it asks which project.</td></tr>
     <tr><td><code>… --input my-input.md</code></td><td>Input from a file (e.g. the filled input template).</td></tr>
     <tr><td><code>… --upgrades FID-0.1.0-owner-login</code></td><td>Upgrade of a feature → next PATCH (FID-0.1.1-owner-login).</td></tr>

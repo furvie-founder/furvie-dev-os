@@ -49,6 +49,11 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    Silence, "ok noted", or an agent's own judgement never passes a gate.
 2. The Orchestrator records every gate result in `state.yaml` with the date and the human's words.
 3. Changes requested at a gate loop back to the same stage until approved.
+4. **One exception — roadmap intake:** an iteration started with `/run next` (input built only
+   from the project's own approved docs) passes the **intake** gate automatically when intake
+   returns no open questions. It is recorded as `auto_approved: roadmap, no open questions`,
+   and the human sees `intake.md`, `iteration.md` and `strategic-outcome.md` together with the
+   spec at the spec gate (changes there loop back to intake). Every other gate stays human.
 
 ## 5. Roles stay in their lane
 

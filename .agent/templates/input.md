@@ -4,7 +4,7 @@
 Optional form. Write in your own words, any language, as much or as little as you like.
 Leave any section empty. Claude turns this into intake.md and asks about anything unclear.
 Pass it with: /run feature "<title>" --project <name> --input path/to/this-file.md
-Pictures: add --design path/to/folder
+Pictures: add --design path/to/folder (images, or a design-tool HTML export such as Stitch — name the screens)
 -->
 
 Type: new feature | upgrade of <version> | bugfix of <version>

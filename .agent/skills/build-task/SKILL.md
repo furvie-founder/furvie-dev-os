@@ -18,7 +18,9 @@ description: Build exactly one task from tasks.yaml — read the cited spec part
    - `skill: none` and only docs or config → no coding rules.
    Follow the skill's steps; its "Never" list is binding.
    **Pictures** — open each file in the task's `design` list once (every Use level), with its
-   row and Description in `design/design.md`. Never open other tasks' pictures.
+   row and Description in `design/design.md`. Never open other tasks' pictures. If the row has
+   an HTML file, read it for exact words, order, spacing and sizes; translate it into theme
+   tokens and ui components — never paste its markup, scripts or raw colours.
    **On a retry**, first read qa's review (`task-reviews/<task>.md`) and fix every MUST-FIX it
    lists — nothing else.
 2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense

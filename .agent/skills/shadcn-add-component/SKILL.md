@@ -25,7 +25,8 @@ our folder.
 - The task, its ACs, and the component in the spec or theme.md (purpose, variants, states,
   content limits, behaviour), plus the task's `design` pictures.
 - **Design pictures** (the task's `design` list, opened once): follow each picture's **Use** in
-  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can;
+  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can
+  (with design-tool HTML: take words, spacing and sizes from it, mapped to theme tokens);
   `layout`: same structure and order, details from the theme; `reference`: the idea only,
   designed inside the theme (`$KIT/skills/frontend-design/SKILL.md`). Always theme tokens and
   ui-package components; a value in "Not in theme" follows the human's decision there. A

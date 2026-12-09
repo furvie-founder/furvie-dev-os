@@ -67,6 +67,10 @@ folder, no branch:
 5b. **Design pictures** (only when `--design <folder>` or the Design field names a folder or
    files): copy the images (png, jpg, webp) into `docs/iterations/<version-id>/design/`, names
    lower-case with dashes, originals untouched, and copy `$KIT/templates/design.md` there.
+   **Design-tool HTML** (e.g. a Stitch export: one folder per screen with `code.html`): copy
+   only the screens the human names, as `<screen>.html`, and render each to `<screen>.png` at
+   390 px and 1280 px (`<screen>-390.png`, `<screen>-1280.png`; Playwright, or Chrome headless
+   `--screenshot`) so it can be looked at. Never copy reference images of other brands.
    Pictures pasted into the chat cannot be saved — ask for a folder instead. No pictures → no
    `design/` folder.
    After intake fills `design.md`: for each row with a **Crop** box, save

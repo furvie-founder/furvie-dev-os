@@ -13,7 +13,8 @@ Steps only.
 - The task, its `proves` ACs, and the spec's screen description (what the user sees and can do,
   states, copy) — plus the task's `design` pictures (rules below); no pictures → design the screen with `$KIT/skills/frontend-design/SKILL.md` inside the project theme.
 - **Design pictures** (the task's `design` list, opened once): follow each picture's **Use** in
-  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can;
+  `design/design.md` — `exact`: match layout, spacing, sizes and words as closely as you can
+  (with design-tool HTML: take words, spacing and sizes from it, mapped to theme tokens);
   `layout`: same structure and order, details from the theme; `reference`: the idea only,
   designed inside the theme (`$KIT/skills/frontend-design/SKILL.md`). Always theme tokens and
   ui-package components; a value in "Not in theme" follows the human's decision there. A

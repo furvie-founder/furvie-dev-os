@@ -105,6 +105,8 @@ once, asks what it is (screen, modal, component, section, flow) and how to use i
 | reference (idea) | opens it | text only |
 
 Spec, plan and retries use the text only; each builder opens only its own task's pictures.
+Design-tool HTML (e.g. a Stitch export) works too: the run renders each chosen screen to PNG
+and keeps the HTML, which the builder reads for exact words and spacing (never pasted in).
 No pictures → the design skill designs the screens inside the theme.
 
 ## Where it goes

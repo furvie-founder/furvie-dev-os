@@ -23,6 +23,10 @@ opens them only for `exact`.
 - **Crop:** only when one part of a bigger picture matters — `left,top,right,bottom` in percent
   of the picture. The orchestrator saves it as `<name>.crop.png`; builders open the crop.
 - **For:** the AC ids (after the spec) or the part of the feature it shows.
+- **HTML:** when the design tool exported HTML (e.g. Stitch `code.html`), the `.html` file is
+  kept next to its PNGs. It is the most exact source for words, order, spacing and sizes — but
+  it is a reference, never pasted into the app: build with theme tokens and ui-package
+  components only, and ignore its CDN scripts, inline config and any colour not in theme.md.
 
 ## Descriptions
 

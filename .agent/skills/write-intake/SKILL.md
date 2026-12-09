@@ -41,7 +41,9 @@ human language. Output from `$KIT/templates/intake.md`.
    and its **Use** (exact, layout, reference) unless the input already says so. When only part
    of a picture matters, set a **Crop** box. Colours or fonts in an `exact` picture that are not
    in `theme.md` → "Not in theme" + a question (add to theme or one-off). Spec, plan and review
-   work from this text; nobody else re-opens a picture to describe it.
+   work from this text; nobody else re-opens a picture to describe it. A screen that also has
+   design-tool HTML: look at its PNG once, take the exact words from the HTML, and note
+   "HTML: <file>" in its row.
 
 ## Done when
 

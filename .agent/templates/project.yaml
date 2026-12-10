@@ -5,6 +5,7 @@ name: <name>                        # same as the folder name in projects/
 code: <CODE>                        # product code used in iteration ids, e.g. FID → FID-0.1.0-owner-login
 description: "<one line - what this project is>"
 type: <backend | frontend | fullstack>
+model_profile: standard              # standard | economy (usage-limited plans, e.g. Pro: Sonnet main session, Opus only for risky tasks)
 
 # Apps or packages in this repo. task-planner uses these names in tasks.yaml (field: app).
 # One entry for a single-app repo.

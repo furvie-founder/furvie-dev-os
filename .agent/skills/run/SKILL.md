@@ -82,7 +82,8 @@ project already records.
    the human in one line before creating anything.
 4. Create `docs/iterations/<version-id>/` and copy `$KIT/templates/state.yaml` into it: id,
    version, feature, title, workflow, project, `research`, first stage, `status: in_progress`,
-   today's date, and each stage's `model`/`effort` from the workflow.
+   today's date, and each stage's `model`/`effort` from the workflow — with
+   `project.yaml > model_profile` applied (`economy` → constitution §12.4 economy rows).
 5. **Input** → `docs/iterations/<version-id>/input.md`, exactly as given, never edited:
    - text in the `/run` message (everything after the command) → saved as is;
    - `--input <file>` → its content copied in as is;

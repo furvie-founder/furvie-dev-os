@@ -85,12 +85,23 @@ IS → C → SO, and R → SO + C (constitution §14).
 | build (per task) | builder | build-task | code + commit | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
 | review (per task) | qa | review-task | task-reviews/T-01.md | same as the builder's last run, never below Sonnet |
 | verify | qa | verify-work | verification.md | Sonnet · medium |
-| (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (pick it when starting Claude Code) |
+| (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (`standard`) · Sonnet (`economy`) — pick it with `/model` |
 | (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
 
 A retry after a qa fail gets qa's full findings and raises the effort one level, then the model
 one level (Haiku → Sonnet → Opus). At Opus · high nothing can be raised: one retry, then it asks
 you. Full table: constitution §12.4.
+
+## Saving usage (Pro and other limited plans)
+
+Set `model_profile: economy` in the project's `project.yaml`: the main session and the
+planning stages run on Sonnet; Opus is kept only for risky build tasks, their review and
+retries (constitution §12.4). Habits that save as much:
+1. One iteration per conversation — `/clear` after an iteration closes (old chat is re-sent
+   with every message).
+2. `/compact` when a long iteration's chat gets big.
+3. Start the session on the profile's model: `/model sonnet` for economy.
+4. Answer a gate in one message: "approved", or every change at once.
 
 ## Run the roadmap
 

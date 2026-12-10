@@ -28,8 +28,9 @@ project docs, never code) and stop at its ✋ gate.
    it needs (task, IS, ACs, tech-design rows) and any human answers since its last run. Build and
    review briefs also give the task's coding skill path (`$KIT/skills/<skill>/SKILL.md`, or
    none); the agent loads the matching guidelines itself (build-task step 1). Nothing else.
-   **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from the
-   workflow to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
+   **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from
+   `state.yaml` (written at start from the workflow, with `project.yaml > model_profile`
+   applied — `economy` swaps in its rows) to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
    the same model and effort the builder last ran with (after any retry escalation), never
    below Sonnet — so a risky Opus task is reviewed on Opus. SMALL tech design:
    re-run `write-tech-design` on Sonnet · medium only if it was not already written.

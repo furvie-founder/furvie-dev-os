@@ -126,7 +126,8 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
 
 ## 12. Models and sessions
 
-1. Always start Claude Code in `dev-os/`, with Opus as the main session model. Every iteration
+1. Always start Claude Code in `dev-os/`. Main session model: Opus (`standard` profile) or
+   Sonnet (`economy` profile, below). Every iteration
    names its project (`--project <name>`); the orchestrator never guesses it.
 2. The builder edits files only inside the active project root. Other projects, `$KIT`, and
    folders outside `dev-os/` are read-only for every agent.
@@ -146,6 +147,17 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    | review-task | the builder's last model and effort, never below Sonnet (risky → Opus · high) |
    | code-scout | Haiku · low |
    The task-planner sets `risk`, `model` and `effort` on every task; unsure → `standard`.
+   **Model profile** (`project.yaml > model_profile`, default `standard` = the table above).
+   `economy` (for usage-limited plans such as Pro) changes only these rows:
+   | Work | Economy |
+   | --- | --- |
+   | main session (orchestrator) | Sonnet |
+   | intake | Sonnet · low |
+   | iteration doc + strategic outcome, spec, grill-spec, BIG tech design, review-tech-design | Sonnet · high |
+   | plan | Sonnet · medium |
+   Risky build tasks, their review and retries stay on Opus · high; everything else is unchanged.
+   The profile applies when an iteration starts (its stage models are written to `state.yaml`);
+   switching a running iteration means updating its `state.yaml` stages, with the human's yes.
    Retry after a qa fail: the builder gets qa's full findings; raise effort one level, then the
    model one level (Haiku → Sonnet → Opus). At Opus · high there is nothing to raise: one retry,
    then a second fail goes to the human.

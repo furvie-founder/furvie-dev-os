@@ -25,7 +25,7 @@ Read `$KIT/skills/plan-tasks/SKILL.md` and follow it exactly. Write `tasks.yaml`
 ```
 STATUS: done
 WROTE: docs/iterations/<version-id>/tasks.yaml
-SUMMARY: <n tasks, n waves, longest dependency chain, any task needing human input>
+SUMMARY: <n tasks, n batches, n waves, longest dependency chain, any task needing human input>
 COVERAGE: every acceptance criterion id → task ids
 ```
 

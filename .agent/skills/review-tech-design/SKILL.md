@@ -39,16 +39,20 @@ Definitions of BIG and SMALL: constitution §13.
 **Consistency**
 - Matches the locked spec, `docs/architecture/` and the existing code. Contradiction → MAJOR.
 
-## Rounds
+Detail files (`details/*.md`) linked from the design are part of it: review them too.
 
-1. Findings go under `## Tech design review` → `### Round <n>`, id `T-<round>.<n>`, level
-   (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation.
-2. Return the top 5 by severity as questions. The rest wait for the next round.
-3. Answers: record each verbatim, apply it to `tech-design.md`, bump its version, note
-   `applied in vN`.
-4. Next round re-checks only changed sections and still-open findings.
-5. Stop when no BLOCKER/MAJOR is open and every MINOR is answered or accepted as a known risk
-   (listed in the design's `## Known risks`).
+## Rounds (max 2 — constitution §8.5)
+
+1. Go through the checklist **once**. Findings go under `## Tech design review` → `### Round 1`,
+   id `T-1.<n>`, level (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation —
+   3–4 lines each. Over the size cap (§8.4) → MAJOR "cut or split".
+2. Return **every** BLOCKER and MAJOR in this one round (up to 8). MINORs are not asked: list
+   them as `MINORS:` with the recommended answer each.
+3. Answers (you are continued with them — context kept): record each verbatim, apply it to
+   `tech-design.md`, bump its version, note `applied in vN`.
+4. Round 2 only if an answer raised something new: re-check only the changed sections.
+5. After round 2: stop. Anything still open goes to the gate as a choice for the human (known
+   risk in the design's `## Known risks`, or one more round).
 
 ## Done when
 

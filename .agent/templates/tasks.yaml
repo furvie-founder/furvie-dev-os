@@ -10,12 +10,14 @@ tasks:
     app: <app name from project.yaml>
     skill: <coding skill from CODING-KIT.md, or none>   # e.g. typeorm-add-entity; loads its guidelines
     wave: 1
+    batch: B-01                            # built + reviewed together: mechanical tasks only (same wave and app, ≤ 4 tasks, ≤ ~3h); standard/risky → own batch
     depends_on: []
     files:
       - <real path, new or existing>
     proves: [AC-01]                        # acceptance criteria (from intent-specs.md) this task makes true
     design: []                             # pictures from design/design.md this task builds from (UI tasks only)
-    done_when: "<command from project.yaml > commands, or an observable check>"
+    design_refs: []                        # tech-design.md sections + detail files it needs, e.g. ["2.1", "details/env.md"] — only these reach the builder
+    done_when: "<command from project.yaml > commands, or an observable check>"   # ≤ 2–3 lines (constitution §8.4)
     size: S                                # S <30m · M <1h · L <2h
     risk: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)
     model: sonnet                          # haiku | sonnet | opus
@@ -31,9 +33,11 @@ tasks:
     app: <app name>
     skill: playwright-write-e2e
     wave: 2
+    batch: B-02
     depends_on: [T-01]
     files: []
     proves: [AC-01]
+    design_refs: []
     done_when: "every AC check listed in intent-specs.md passes locally"
     size: S
     risk: standard

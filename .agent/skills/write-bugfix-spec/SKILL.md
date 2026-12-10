@@ -27,7 +27,7 @@ Use `$KIT/templates/bugfix-spec.md`:
 
 - First complete draft is `v1`. The spec-griller's accepted answers produce `v2`, `v3`…; bump the
   version line at the top each time.
-- After the spec gate passes, set `Status: LOCKED` with the date. From then on changes go only
+- After the grill-spec gate passes, set `Status: LOCKED` with the date. From then on changes go only
   under `## Changes after approval`.
 
 ## Done when

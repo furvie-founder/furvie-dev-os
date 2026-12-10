@@ -23,6 +23,12 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    - `done_when` — a command or an observable check (e.g. a test command from
      `project.yaml > commands`, or `GET /items/:id returns 404 for another user's item`)
    - `size` — S (<30m), M (<1h), L (<2h). Anything bigger → split.
+   - `design_refs` — the `tech-design.md` section numbers this task builds (`["2.1", "4"]`),
+     plus any detail file it needs (`"details/env.md"`, or one heading: `"details/env.md#api"`).
+     Only these sections reach the builder (constitution §8.6), so list every one it needs —
+     and none it does not. No design → `[]`.
+   - `notes` — at most 5 short lines; never copy spec or design text into notes (cite the
+     section in `design_refs` instead).
    - `design` — the pictures this task builds from (`design/design.md` rows; the `.crop.png`
      when there is one). Only its own pictures; empty for non-UI tasks.
    - `needs_human` — true if the task needs an account, a secret, a purchase or a decision.
@@ -35,6 +41,13 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
      `depends_on_iterations` at the top of `tasks.yaml` and report it — the orchestrator asks the human
      to wait or stack.
 4. Compute `wave` per task: wave 1 = no dependencies; wave n = max(wave of deps) + 1.
+4b. **Batches** (constitution §12.5) — set `batch` (`B-01`, `B-02`… in build order): group tasks of
+   the same wave and app that are `mechanical`, at most 4 tasks and about 3h (S = ½h, M = 1h,
+   L = 2h) per batch. Every `standard` and every `risky` task is its own batch, so it gets its
+   own build and its own qa review. A batch's model and effort are the highest of its tasks.
+4c. **Caps** (constitution §8.4): at most 8 tasks (`lite`) or 15 (`full`); `done_when` 2 lines
+   (`lite`) or 3 (`full`). Prefer fewer, cohesive tasks (one app shell = one task, not five).
+   Over the cap → return `STATUS: spec_gap` with a split proposal.
 5. Architecture check: every tech-design item has a task that builds it. If a task needs an
    architecture change (constitution §13) that the tech design does not have — or the stage was
    skipped — stop and return `STATUS: spec_gap`. Never plan it silently.
@@ -50,3 +63,5 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
 
 - Every AC and every tech-design item is covered, every task has a runnable `done_when`, no task is bigger than L, and no
   dependency cycle exists.
+- Every task has a `batch`; only `mechanical` tasks share a batch, never across waves or apps; the
+  task count is within the cap.

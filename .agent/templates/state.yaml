@@ -7,6 +7,7 @@ project: <name>
 workflow: feature               # file in $KIT/workflows/
 research: false                 # true when started with --research
 source: human                   # human | roadmap (started with /run next; intake gate may auto-pass)
+track: full                     # lite | full — chosen by the human at start (constitution §8.3)
 status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
 stage: intake                   # current stage id from the workflow
 created: <date>
@@ -18,6 +19,7 @@ stages:                         # one entry per stage, filled as you go
     model: sonnet
     effort: medium
     agent_runs: 0
+    rounds: 0                   # question / grill / review rounds (max settings.max_rounds)
     outputs: []
     gate:
       required: true
@@ -49,7 +51,7 @@ tech_design:                    # decided at the grill-spec gate
 build:
   tasks_total: 0
   tasks_done: 0
-  current_task: null
+  current_batch: null
 
 log:                            # short, append-only; one line per gate
   - <date> created

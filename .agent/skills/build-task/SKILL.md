@@ -1,15 +1,18 @@
 ---
 name: build-task
-description: Build exactly one task from tasks.yaml — read the cited spec parts and existing code, make the smallest correct change, run the done-when check, and report. Use for every build step; only the Builder agent runs this.
+description: Build one task or one batch from its brief — read the brief and the existing code, make the smallest correct change, run the done-when check, and report. Use for every build step; only the Builder agent runs this.
 ---
 
 # Task builder
 
+A **batch** (brief `B-xx`) is several tasks built in one run: do steps 2–7 for each task in
+order, one commit per task. Load the coding rules (step 1) once for the whole batch.
+
 ## Steps
 
-1. **Load** — your task from `tasks.yaml`, the spec sections for its `proves` ACs, the
-   `tech-design.md` items for those ACs (if there is a design), `project.yaml`
-   and project rules. Then the coding rules:
+1. **Load** — your brief (`briefs/<id>.md`: task(s), ACs, spec hand-off, tech-design sections,
+   constitution build rules), `project.yaml` and project rules. Not the whole `tasks.yaml`,
+   spec, tech design or constitution (constitution §8.6). Then the coding rules:
    - task has a `skill` → `$KIT/skills/<skill>/SKILL.md`, `$KIT/rules/coding/typescript-guidelines.md`
      and every guideline file the skill names in its "Follows" line;
    - `skill: none` and the task changes code → `typescript-guidelines.md` plus the guidelines
@@ -21,8 +24,8 @@ description: Build exactly one task from tasks.yaml — read the cited spec part
    row and Description in `design/design.md`. Never open other tasks' pictures. If the row has
    an HTML file, read it for exact words, order, spacing and sizes; translate it into theme
    tokens and ui components — never paste its markup, scripts or raw colours.
-   **On a retry**, first read qa's review (`task-reviews/<task>.md`) and fix every MUST-FIX it
-   lists — nothing else.
+   **On a retry** you are continued with qa's findings (context kept): fix every MUST-FIX it
+   lists, in the failed tasks only — nothing else, and re-read nothing but the files you fix.
 2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense
    against the real code. If it does not → `STATUS: spec_gap` or `blocked`, stop.
 3. **Plan (short)** — 3–6 lines: what you will change and why. If the plan needs anything not in

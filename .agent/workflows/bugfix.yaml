@@ -3,14 +3,16 @@
 # Models and effort: constitution §12.4.
 
 name: bugfix
-version: 3
+version: 4
 description: Reproduce, specify, fix and verify a bug without breaking what already works.
 iteration_type: bugfix
 
 settings:
   gate_each_task: false
-  max_retries: 2
-  questions_per_round: 5
+  max_retries: 1             # one retry (same builder, with qa's findings), then the human — constitution §8.5
+  questions_per_round: 8     # every question of a stage in one round
+  max_rounds: 2              # question / grill / review rounds per stage; lite grill: 1 (constitution §8.5)
+  batch_build: true          # build + review tasks by tasks.yaml > batch (constitution §12.5)
 
 stages:
   - id: intake
@@ -30,8 +32,7 @@ stages:
     effort: high
     inputs: [intake.md]
     outputs: [bugfix-spec.md]
-    gate:
-      ask: "Is the bug described right (repro, expected, unchanged)? Approve, or correct it."
+    gate: none                       # the human reviews the bugfix spec once, grilled, at the grill-spec gate
 
   - id: grill-spec
     agent: spec-griller
@@ -42,9 +43,9 @@ stages:
     focus: [reproducibility, unchanged_behaviour, root_cause, testability, data_safety]
     inputs: [intake.md, bugfix-spec.md]
     outputs: [grill-log.md, bugfix-spec.md]
-    repeat_until: no_open_blockers_or_majors
+    repeat_until: no_open_blockers_or_majors   # max settings.max_rounds; lite: 1 round, BLOCKERs only
     gate:
-      ask: "Bugfix spec is grilled. Approve and LOCK it?"
+      ask: "Bugfix spec is written and grilled (repro, expected, unchanged; MINORs with recommended answers listed). Approve and LOCK it, or correct it."
       on_approve: lock_spec
       then_ask: touches_architecture # "Does this fix touch architecture?" → yes: tech-design · no: skip it
 
@@ -53,12 +54,12 @@ stages:
     steps:
       - agent: spec-writer
         skill: write-tech-design     # also marks the change BIG or SMALL (unsure → BIG)
-        model: opus                  # SMALL designs: the orchestrator may re-run on sonnet/medium
+        model: opus                  # lite track: sonnet · medium, SMALL only, never reviewed (constitution §8.3)
         effort: high
         inputs: [bugfix-spec.md, grill-log.md]
         outputs: [tech-design.md]
       - id: review-tech-design
-        when: size_big               # SMALL → straight to the gate
+        when: size_big               # SMALL → straight to the gate · lite: never (BIG → switch to full)
         agent: spec-griller          # fresh agent, never the writer
         skill: review-tech-design
         model: opus
@@ -66,7 +67,7 @@ stages:
         mode: strict
         inputs: [bugfix-spec.md, tech-design.md, grill-log.md]
         outputs: [grill-log.md, tech-design.md]
-        repeat_until: no_open_blockers_or_majors
+        repeat_until: no_open_blockers_or_majors   # max settings.max_rounds; lite: 1 round, BLOCKERs only
     gate:
       ask: "Tech design vN ({size}) is ready. Approve and LOCK it?"
       on_approve: lock_tech_design   # tech-design.md Status: LOCKED + state.yaml tech_design.locked_at
@@ -86,16 +87,16 @@ stages:
       ask: "Fix plan ready. Approve to start?"
 
   - id: build
-    loop: tasks                      # one run per ready task in tasks.yaml
+    loop: batches                    # one run per ready batch (tasks.yaml > batch; only mechanical tasks share one)
+    before_each: make_brief          # python3 -I $KIT/scripts/make-brief.py <iteration> <batch id> → briefs/<id>.md
     steps:
       - agent: builder
         skill: build-task
-        model: from_task             # tasks.yaml > model / effort (constitution §12.4)
+        model: from_task             # highest model/effort among the batch's tasks (constitution §12.4)
       - agent: qa
-        skill: review-task
-        model: sonnet
-        effort: from_task_risk       # mechanical → low · standard → medium · risky → high
-    on_fail: retry_builder           # up to settings.max_retries; each retry gets qa's findings and escalates effort, then model; at opus·high one retry only
+        skill: review-task           # reviews the whole batch, one run
+        model: from_builder          # the builder's last model and effort, never below sonnet
+    on_fail: retry_builder           # once (settings.max_retries): the same builder continues with qa's findings, failed tasks only
     on_spec_gap: ask_human           # amend spec / tech design (re-review changed part, re-plan) or defer
     gate:
       per_task: settings.gate_each_task

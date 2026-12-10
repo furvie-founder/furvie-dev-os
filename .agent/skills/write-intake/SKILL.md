@@ -29,8 +29,10 @@ human language. Output from `$KIT/templates/intake.md`.
      "etc."), or no example of what "done" looks like;
    - **contradictory** — two points that cannot both be true;
    - **a hidden decision** — scope, cost, who may use it.
-   Max 5 per round, most important first, with options and a recommendation where possible.
-   Rounds repeat until nothing above is open. The orchestrator appends the human's answers to
+   Ask **all** of them in one round (up to 8), most important first, with options and a
+   recommendation where possible. A second round only for follow-ups the answers raised; after
+   that, anything open goes under "Unknowns" as "decide in grill" (constitution §8.5). When you
+   are continued with answers, do not re-read files already in your context. The orchestrator appends the human's answers to
    `input.md`; you write each question and answer, in plain language, under "Questions and
    answers" and move the content to the right heading.
 7. "Decide later" from the human → under "Unknowns", in their words.

@@ -8,6 +8,14 @@ description: Write the iteration's spec files from an approved intake and iterat
 Outputs from `$KIT/templates/`: `capabilities.md`, `intent-specs.md`, `risks.md`. Ids restart in
 every iteration (constitution §14).
 
+**Size** (constitution §8.4, by `state.yaml > track`): at most 10 ACs (`lite`) or 25 (`full`)
+for the whole iteration. More needed → stop and return a split proposal (options +
+recommendation) instead of writing past the cap. Write for a builder, not a reader of every
+detail: no restating the intake, no section filled just because the template has it ("none" is
+fine), decisions written once where they apply — not in a separate log. Detail a builder needs
+but that would bloat the IS (exact copy, long value lists, field-by-field rules) → a detail file
+`details/<topic>.md`, linked from the IS (constitution §8.4).
+
 ## Steps
 
 1. Read `intake.md`, `iteration.md`, `strategic-outcome.md`, `project.yaml`, project rules, and the
@@ -17,11 +25,13 @@ every iteration (constitution §14).
 3. **Intent specs** — one `IS-nnn` per capability, all twelve sections:
    - **Acceptance criteria** `AC-01…` numbered across the whole file (never restart per IS), in the
      form `WHEN <situation> THE SYSTEM SHALL <observable result>`, each with how it is checked.
-     Cover happy path, invalid input, empty state, not found, unauthorised, duplicate, limits,
-     third-party failure.
+     Cover only the cases that apply (happy path, invalid input, empty state, not found,
+     unauthorised, duplicate, limits, third-party failure); one AC may cover several error
+     cases of one behaviour.
    - **Invariants** must be checkable by code or a test. Vague → rewrite or ask.
    - **Hand-off to agents** (section 12) is the most important section: precise, complete, no
-     ambiguity — a builder reads only this IS.
+     ambiguity — a builder reads only the ACs and this section (it is copied into its brief).
+     Keep it under ~25 lines.
    - Personal data: every field named with its purpose.
    - UI: list the states. With `design/design.md`, link each picture to its ACs (fill its **For**
      column) from the Descriptions — do not re-open pictures. A state with no picture → an open

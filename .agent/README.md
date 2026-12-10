@@ -79,18 +79,17 @@ IS → C → SO, and R → SO + C (constitution §14).
 | intake (feature) | spec-writer | write-iteration | iteration.md, strategic-outcome.md | Opus · high |
 | spec | spec-writer | write-feature-spec / write-bugfix-spec | capabilities.md, intent-specs.md, risks.md / bugfix-spec.md | Opus · high |
 | grill-spec | spec-griller | grill-spec | grill-log.md → "Spec review" | Opus · high |
-| tech-design | spec-writer | write-tech-design | tech-design.md | BIG: Opus · high · SMALL: Sonnet · medium |
+| tech-design | spec-writer | write-tech-design | tech-design.md | full: Opus · high · lite: Sonnet · medium |
 | review-tech-design (BIG only) | spec-griller | review-tech-design | grill-log.md → "Tech design review" | Opus · high |
 | plan | task-planner | plan-tasks | tasks.yaml | Sonnet · high |
-| build (per task) | builder | build-task | code + commit | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
-| review (per task) | qa | review-task | task-reviews/T-01.md | same as the builder's last run, never below Sonnet |
+| build (per batch) | builder | build-task | code + one commit per task | by task: mechanical Haiku · low · standard Sonnet · medium · risky Opus · high |
+| review (per batch) | qa | review-task | task-reviews/B-01.md | same as the builder's last run, never below Sonnet |
 | verify | qa | verify-work | verification.md | Sonnet · medium |
 | (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (`standard`) · Sonnet (`economy`) — pick it with `/model` |
 | (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
 
-A retry after a qa fail gets qa's full findings and raises the effort one level, then the model
-one level (Haiku → Sonnet → Opus). At Opus · high nothing can be raised: one retry, then it asks
-you. Full table: constitution §12.4.
+A qa fail gets one retry: the same builder continues with qa's full findings, one step stronger
+(effort, then model). A second fail asks you. Full table: constitution §12.4.
 
 ## Saving usage (Pro and other limited plans)
 
@@ -102,6 +101,23 @@ retries (constitution §12.4). Habits that save as much:
 2. `/compact` when a long iteration's chat gets big.
 3. Start the session on the profile's model: `/model sonnet` for economy.
 4. Answer a gate in one message: "approved", or every change at once.
+5. Pick `lite` for small work (no tables, auth, payments or personal-data endpoints) when the
+   iteration starts.
+
+What the kit does for you (constitution §8.3–8.6):
+- **Track** `lite` | `full`, chosen at start: lite has one grill round (BLOCKERs only) and no
+  tech-design review.
+- **Size caps:** ACs 10 / 25, tasks 8 / 15, tech design 120 / 350 lines (lite / full). Over the
+  cap, the agent proposes a split instead of writing more.
+- **Rounds:** every question of a stage in one round (up to 8), at most 2 rounds; MINOR grill
+  findings come as recommendations you accept in one reply at the gate; answers and retries
+  continue the same agent instead of starting a fresh one.
+- **Briefs:** builder and qa read `briefs/<id>.md` (made by `scripts/make-brief.py`): the
+  task(s), their ACs, the spec hand-off and only the cited tech-design sections — a few KB
+  instead of the whole spec, design and `tasks.yaml`.
+- **Batches:** small `mechanical` tasks (config, docs, copy) of the same wave and app are built
+  in one run and reviewed in one run (still one commit per task). `standard` and `risky` tasks
+  keep their own build and their own review.
 
 ## Run the roadmap
 
@@ -200,8 +216,8 @@ dev-os/                           ← start Claude Code here, always
 4. Every stage writes its files and stops at a gate. Only your explicit approval moves it on.
    After the spec is locked you're asked whether it touches architecture; if yes, a tech design
    is written (and reviewed when BIG) and locked before planning.
-5. Build: next ready task → builder (`build-task`) → qa (`review-task`) → done, or back to the
-   builder with qa's findings (max 2 retries, each one stronger; at Opus · high only 1; then it asks you).
+5. Build: next ready batch → brief → builder (`build-task`) → qa (`review-task`) → done, or back
+   to the same builder with qa's findings (one retry, one step stronger; then it asks you).
 6. qa (`verify-work`) checks every acceptance criterion and every risk gate → `verification.md`
    → you close it; a pull request is opened.
 7. If the iteration changed apps, data, API or infrastructure, a planned task updates

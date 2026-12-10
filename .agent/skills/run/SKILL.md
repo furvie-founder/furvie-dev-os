@@ -45,7 +45,9 @@ project already records.
    resume it (`/run resume`), or start the next one anyway (stacked on it). Never start two
    silently.
 3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
-   Confirm in one line: "Next: <version id> — <title>. Start?" and wait for yes.
+   Confirm in one line, with the track (constitution §8.3) and your recommendation:
+   "Next: <version id> — <title>. Start as lite or full? (recommended: <x> — <reason>)" and
+   wait for the answer.
 4. **Start** it as a new iteration with the row's version id and title (steps 2–8 below), with
    `state.yaml > source: roadmap`. Instead of asking for input, write `input.md` from:
    - the roadmap row (title, scope, release, Notes);
@@ -78,12 +80,14 @@ project already records.
    - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
    - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
    - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
-   A roadmap row already planned for this feature keeps its number. Confirm the id and title with
-   the human in one line before creating anything.
+   A roadmap row already planned for this feature keeps its number. Confirm the id, title and
+   **track** with the human in one line before creating anything: "<id> — <title>. Lite or
+   full? (recommended: <x> — <reason>)" (constitution §8.3: `lite` = no tables, auth, payments
+   or public personal-data endpoints).
 4. Create `docs/iterations/<version-id>/` and copy `$KIT/templates/state.yaml` into it: id,
-   version, feature, title, workflow, project, `research`, first stage, `status: in_progress`,
+   version, feature, title, workflow, project, `research`, `track`, first stage, `status: in_progress`,
    today's date, and each stage's `model`/`effort` from the workflow — with
-   `project.yaml > model_profile` applied (`economy` → constitution §12.4 economy rows).
+   `project.yaml > model_profile` applied (`economy` → constitution §12.4 economy rows); `lite` track → tech design Sonnet · medium (constitution §12.4).
 5. **Input** → `docs/iterations/<version-id>/input.md`, exactly as given, never edited:
    - text in the `/run` message (everything after the command) → saved as is;
    - `--input <file>` → its content copied in as is;
@@ -115,6 +119,9 @@ project already records.
 
 1. Find `projects/*/docs/iterations/<version-id>/state.yaml` (the product code makes it unique; if two
    match, ask which). Read it. Print the status line and the last gate result.
+   No `track` (older iteration) → treat it as `full`; no `batch` in `tasks.yaml` → one task per
+   batch. Never re-plan or re-write a running iteration's files to fit the new rules without
+   the human's yes.
 2. If `open_gaps` or `pending_questions` are not empty, deal with those first.
 3. Continue the Orchestrator loop from `stage`.
 

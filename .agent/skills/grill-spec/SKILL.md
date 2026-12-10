@@ -50,17 +50,27 @@ description: Strictly cross-examine the spec (feature: iteration.md, strategic-o
 - Anything in the spec not traceable to `intake.md` (scope creep)?
 - Anything in `intake.md` missing from the spec?
 
-## Rounds
+Detail files (`details/*.md`) linked from the spec are part of it: grill them too.
 
-1. Round 1: create `grill-log.md` from `$KIT/templates/grill-log.md`. Write findings under
-   `## Spec review` → `### Round <n>` — id `G-<round>.<n>`, level, finding,
-   question, options, recommendation.
-2. Return the top 5 by severity as questions. Remaining findings stay listed for the next round.
-3. When answers come back: record each answer verbatim next to its finding, apply it to the spec,
-   bump the spec version, note `applied in vN`.
-4. Next round re-checks only changed sections + still-open findings.
-5. Stop when no BLOCKER/MAJOR is open and every MINOR is answered or accepted as a known risk
-   (listed in spec `## Known risks`).
+## Rounds (max 2 — constitution §8.5)
+
+`lite` track (`state.yaml > track`): one round, ask BLOCKERs only. MAJORs and MINORs are still
+found and returned (`MAJORS:` / `MINORS:` with a recommended answer each) — the human sees them
+at the gate; nothing found is dropped. Also check the size caps (§8.4): over the cap → BLOCKER "split the iteration".
+
+1. Round 1: create `grill-log.md` from `$KIT/templates/grill-log.md`. Go through the whole
+   checklist **once**. Write findings under `## Spec review` → `### Round 1` — id `G-1.<n>`,
+   level, finding, question, options, recommendation. Keep each finding to 3–4 lines.
+2. Return **every** BLOCKER and MAJOR as questions in this one round (up to 8; more than 8 → the
+   spec is not ready: return the 8 worst plus "spec needs a rewrite of <sections>"). MINORs are
+   not asked: list them in the return as `MINORS:` with the recommended answer each.
+3. When answers come back (you are continued with them — your context is kept): record each
+   answer verbatim next to its finding, apply it to the spec, bump the spec version, note
+   `applied in vN`. "Accept recommended" for MINORs → apply each recommendation.
+4. Round 2 (only if an answer raised something new): re-check only the changed sections. Never
+   re-read the whole spec, never re-run the checklist.
+5. After round 2: stop. Anything still open goes to the gate as a choice for the human (accept
+   as a known risk in the spec's `## Known risks`, or one more round).
 
 ## Done when
 

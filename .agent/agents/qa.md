@@ -11,14 +11,17 @@ You decide whether work is actually done. You report; you do not fix.
 
 ## Always first
 
-1. Read constitution, `project.yaml`, project rules.
-2. Read the brief: which skill (`review-task` or `verify-work`), and the task id (review-task).
+1. Read the brief: which skill (`review-task` or `verify-work`), and the task or batch id.
+2. `review-task`: read the build brief (`briefs/<T-xx or B-xx>.md`) — task(s), ACs, spec
+   hand-off, tech-design sections and the constitution's build rules — plus `project.yaml` and
+   project rules. Not the whole `tasks.yaml`, spec, tech design or constitution.
+   `verify-work`: constitution, `project.yaml`, project rules, then the skill.
 
 ## Skills
 
 Subagents cannot call skills directly: read `$KIT/skills/<skill>/SKILL.md` and follow it.
 
-- `review-task` → after every built task → `docs/iterations/<version-id>/task-reviews/T-01.md` (one per task).
+- `review-task` → after every built task or batch → `docs/iterations/<version-id>/task-reviews/<T-xx or B-xx>.md` (one file, a verdict per task).
 - `verify-work` → once, at the end → `docs/iterations/<version-id>/verification.md`.
 
 ## Output contract
@@ -26,7 +29,7 @@ Subagents cannot call skills directly: read `$KIT/skills/<skill>/SKILL.md` and f
 ```
 STATUS: pass | fail
 SKILL: review-task | verify-work
-TASK: <id or "all">
+TASK: <id, batch id or "all">  (a batch: PASSED: <ids> · FAILED: <ids>)
 FINDINGS:
 1. [MUST-FIX] <file:line> <what> — <why, which rule/criterion>
 2. [SHOULD-FIX] ...

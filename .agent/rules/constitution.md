@@ -53,7 +53,8 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    from the project's own approved docs) passes the **intake** gate automatically when intake
    returns no open questions. It is recorded as `auto_approved: roadmap, no open questions`,
    and the human sees `intake.md`, `iteration.md` and `strategic-outcome.md` together with the
-   spec at the spec gate (changes there loop back to intake). Every other gate stays human.
+   grilled spec at the grill-spec gate (changes there loop back to intake). Every other gate
+   stays human.
 
 ## 5. Roles stay in their lane
 
@@ -91,6 +92,50 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    file, never re-read what is already in context.
 2. Prefer designs that keep server load low (cache, static where possible). Flag any choice that
    adds an always-on process or a paid service.
+3. **Track** — every iteration runs as `lite` or `full` (`state.yaml > track`). The orchestrator
+   recommends one in the same line that confirms the version id, and the human picks.
+   - `lite` — no new or changed tables, no auth/roles/permissions, no payments, no public
+     endpoint that takes personal data. Typically UI, copy, config, docs or a small API change.
+     Grill: one round, BLOCKERs only. Tech design: SMALL only, never reviewed (anything BIG →
+     ask the human to switch to `full`).
+   - `full` — everything else. The stages as the workflow lists them.
+4. **Size caps** — bigger than this means the iteration is too big: the agent stops and offers a
+   split (options + recommendation), it does not write past the cap.
+   | | `lite` | `full` |
+   | --- | --- | --- |
+   | acceptance criteria (whole iteration) | 10 | 25 |
+   | tasks | 8 | 15 |
+   | `tech-design.md` | 120 lines | 350 lines |
+   | one task's `done_when` | 2 lines | 3 lines |
+   | one task's `notes` | 5 lines | 5 lines |
+   One AC may cover several error cases of one behaviour, but each case keeps its own named
+   check; write only the cases that apply. Caps never drop a needed case — over the cap → split.
+   **Detail files:** the caps count the main files only. Detail the work really needs (exact
+   variable lists, error tables, config values, long contracts, step-by-step setup, UI copy)
+   goes in `docs/iterations/<version-id>/details/<topic>.md` — no cap, one topic per file,
+   linked from the spec or design section it belongs to and grilled/reviewed with it. Tasks
+   cite them in `design_refs` (`details/env.md`), so only the builders that need one get it.
+   Never cut needed detail to meet a cap; never use a detail file to hide scope.
+5. **Rounds** — question rounds are the most expensive thing in the kit.
+   - Ask every question a stage has in **one** round (up to 8, most important first). A second
+     round only for follow-ups the answers raised. After 2 rounds, anything still open goes to
+     the gate as a choice: accept as a known risk, or one more round.
+   - Grilling and BIG tech-design review: at most 2 rounds (`lite` grill: 1). Only BLOCKER and
+     MAJOR findings are asked; MINORs are listed with their recommended answer and the human
+     accepts or changes them in one reply at the gate.
+   - An answer round or a retry **continues the same agent** (it keeps its context) instead of
+     starting a new one. A fresh agent only for a new stage, for independence (griller, qa), or
+     when the earlier agent can no longer be reached.
+   - Retry after a qa fail: once. A second fail goes to the human.
+6. **Briefs** — builder and qa read a brief made by `$KIT/scripts/make-brief.py` (the task or
+   batch, its ACs, the spec hand-off and tech-design sections it needs, the human's decisions,
+   changes after approval and accepted risks, and the build sections of this constitution),
+   not the whole `tasks.yaml`, spec, tech design or this file. When the brief is not enough,
+   the agent opens the section it needs — quality first, tokens second. Script warnings
+   (missing AC, no `design_refs`) go to the agent's brief as a note.
+7. **What never gets cut:** every `done_when` run by the builder and re-run by a fresh qa; qa
+   and griller independent of the author; every AC checked in verify; risky tasks alone on
+   Opus · high; every gate a human yes.
 
 ## 9. Honesty
 
@@ -138,8 +183,8 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    | Work | Model · effort |
    | --- | --- |
    | intake (input.md → intake.md) | Sonnet · medium |
-   | iteration doc + strategic outcome, spec, grill-spec, BIG tech design, review-tech-design | Opus · high |
-   | SMALL tech design, verify | Sonnet · medium |
+   | iteration doc + strategic outcome, spec, grill-spec, tech design (`full`), review-tech-design | Opus · high |
+   | tech design (`lite`), verify | Sonnet · medium |
    | plan | Sonnet · high |
    | build task: `mechanical` (config, rename, copy, docs) | Haiku · low |
    | build task: `standard` | Sonnet · medium |
@@ -153,16 +198,18 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    | --- | --- |
    | main session (orchestrator) | Sonnet |
    | intake | Sonnet · low |
-   | iteration doc + strategic outcome, spec, grill-spec, BIG tech design, review-tech-design | Sonnet · high |
+   | iteration doc + strategic outcome, spec, grill-spec, tech design (`full`), review-tech-design | Sonnet · high |
    | plan | Sonnet · medium |
    Risky build tasks, their review and retries stay on Opus · high; everything else is unchanged.
    The profile applies when an iteration starts (its stage models are written to `state.yaml`);
    switching a running iteration means updating its `state.yaml` stages, with the human's yes.
-   Retry after a qa fail: the builder gets qa's full findings; raise effort one level, then the
-   model one level (Haiku → Sonnet → Opus). At Opus · high there is nothing to raise: one retry,
-   then a second fail goes to the human.
-5. Only read-only agents (code-scout) may run in the background. Build tasks run one
-   at a time.
+   Retry after a qa fail (one retry, §8.5): the same builder continues with qa's full findings;
+   raise effort one level, or the model one level (Haiku → Sonnet → Opus) if effort is already
+   high. A second fail goes to the human.
+5. Only read-only agents (code-scout) may run in the background. Builds run one at a time — one
+   task, or one batch (§8, `tasks.yaml > batch`): several small `mechanical` tasks of the same
+   wave and app built in one run, one commit per task, reviewed together. `standard` and
+   `risky` tasks are always built and reviewed alone.
 
 ## 13. Architecture changes and tech design
 

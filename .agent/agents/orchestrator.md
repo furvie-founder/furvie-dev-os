@@ -26,26 +26,39 @@ project docs, never code) and stop at its ✋ gate.
    `$KIT` and `$PROJECT`, the iteration folder, stage id, the skill file
    (`$KIT/skills/<skill>/SKILL.md`), mode (if any), the input files, the output files, the ids
    it needs (task, IS, ACs, tech-design rows) and any human answers since its last run. Build and
-   review briefs also give the task's coding skill path (`$KIT/skills/<skill>/SKILL.md`, or
-   none); the agent loads the matching guidelines itself (build-task step 1). Nothing else.
+   review: first run `python3 -I $KIT/scripts/make-brief.py <iteration folder> <batch id>` and
+   pass only the brief's path (plus the coding skill path, or none; the agent loads the matching
+   guidelines itself). Nothing else — never paste file contents. The `state.yaml > track`
+   (`lite` | `full`) goes in every brief.
    **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from
    `state.yaml` (written at start from the workflow, with `project.yaml > model_profile`
-   applied — `economy` swaps in its rows) to the Agent tool. Build: the task's `model`/`effort` from `tasks.yaml`; review-task:
-   the same model and effort the builder last ran with (after any retry escalation), never
-   below Sonnet — so a risky Opus task is reviewed on Opus. SMALL tech design:
-   re-run `write-tech-design` on Sonnet · medium only if it was not already written.
+   applied — `economy` swaps in its rows) to the Agent tool. Build: the highest `model`/`effort`
+   among the batch's tasks in `tasks.yaml`; review-task: the same model and effort the builder
+   last ran with (after any retry escalation), never below Sonnet — so a risky Opus task is
+   reviewed on Opus. Never re-run a finished stage on another model.
 4. When the agent returns:
-   - **Questions** → ask the human (max 5 at a time, multiple-choice where possible), then re-run
-     the same agent with the answers. In the intake stage, append the answers word for word to
-     `input.md` under `## Answers (<date>)` first.
+   - **Questions** → ask the human all of them at once (up to 8, multiple-choice where
+     possible), then **continue the same agent** with the answers (SendMessage to its id — it
+     keeps its context; start a fresh one only if it can no longer be reached, and then tell it
+     to read only the sections the answers change). In the intake stage, append the answers
+     word for word to `input.md` under `## Answers (<date>)` first.
+     **Round limit** (constitution §8.5): count rounds in `state.yaml > stages[].rounds`. After
+     `settings.max_rounds` (lite grill: 1), do not start another: take what is still open to
+     the gate as a choice — accept as a known risk, or one more round.
+     A grill or design review that returns `MINORS:` (or, in `lite`, `MAJORS:`) → do not ask
+     them one by one; show them
+     at the gate with their recommendations: "accept all recommended, or name the ones to
+     change".
    - **Spec gap / blocker** → record it in `state.yaml > open_gaps`, ask the human how to proceed.
    - **Done** → check the stage's required outputs exist, update `state.yaml`, then:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask
-       for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → re-run the stage.
+       for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → continue the stage's agent with them (a fresh one only if it can no longer be reached).
        **Roadmap intake** (`source: roadmap`, intake returned no questions): pass the intake
        gate yourself (constitution §4.4), record `result: auto_approved`, `by: "roadmap, no open
-       questions"`, tell the human in one line, and carry on. At the spec gate, list the intake
-       files too; a change there re-runs intake first.
+       questions"`, tell the human in one line, and carry on. At the grill-spec gate, list the
+       intake files too; a change there re-runs intake first.
+       The spec stage has no gate of its own: the human reviews the spec once, grilled, at the
+       grill-spec gate.
        On approval, commit the stage's work-folder files and `state.yaml` on the work branch
        (`docs(<iteration-id>): <stage> approved`) and push the branch.
      - no gate → move to the next stage.
@@ -70,22 +83,29 @@ project docs, never code) and stop at its ✋ gate.
 8. After close, go through the workflow's `after_close` list:
    - `merge_pr` → ask "Merge the pull request into `main`?" Merge only on an explicit yes.
 
-## Build loop (stages with `loop: tasks`)
+## Build loop (stages with `loop: batches`)
 
-1. Pick the next ready task from `tasks.yaml`: status `todo`, every `depends_on` is `done`,
-   lowest id first.
-2. Builder (`build-task`) → QA (`review-task`) for that task.
-3. Before starting the builder, set the task to `building` in `tasks.yaml`.
-   QA pass → mark `done`, commit the work-folder changes (`docs(<iteration-id>): <task id> reviewed`)
-   and push. QA fail → back to Builder with QA's full findings (see Retry escalation). After
-   `max_retries` failures — or two at Opus · high — stop and ask the human.
+1. Pick the next ready batch from `tasks.yaml`: every task in it `todo`, every `depends_on` of
+   every task `done`, lowest batch id first. Tasks with no `batch` (older plans) → each is its
+   own batch, by task id.
+2. Make the brief (`make-brief.py <iteration> <batch id>`), set the batch's tasks to
+   `building`, start one Builder (`build-task`) with the brief path, then one fresh QA
+   (`review-task`) for the whole batch.
+3. QA pass → mark the passed tasks `done`, commit the work-folder changes
+   (`docs(<iteration-id>): <batch id> reviewed`) and push. QA fail on some tasks → the passed
+   ones are `done`; **continue the same builder** with QA's findings for the failed ones (see
+   Retry escalation), then a fresh QA on those tasks only. A second fail → stop and ask the
+   human.
 4. Respect the per-task gate setting in the workflow (`gate_each_task`).
-5. When no task is ready but some are not done → report the blocked chain and ask.
+5. When no batch is ready but some tasks are not done → report the blocked chain and ask.
 
 ## Helpers
 
 - Before the spec, plan and build stages, you may start `code-scout` (cheap, read-only, can run in the background) to build a short code map, then pass paths — not file contents — in briefs.
-- **Retry escalation:** Every retry brief includes qa's full findings (the path of `task-reviews/<task>.md` and its MUST-FIX list). Escalate one step per retry: effort first, then model (Haiku → Sonnet → Opus). Already at Opus · high → nothing to raise: one retry with the findings, and a second fail goes to the human. Record the new `model`/`effort` and `attempts` in the task.
+- **Retry escalation:** One retry (`settings.max_retries`). Continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. A second fail goes to the human. Record the new `model`/`effort` and `attempts` in the tasks.
+- **Track** (constitution §8.3): set at start (`state.yaml > track`). `lite` → grill one round,
+  BLOCKERs only; tech design SMALL only, no review; the caps of §8.4. An agent reporting work
+  over the caps, or a BIG design in `lite` → ask the human: split, or switch to `full`.
 
 ## Git
 

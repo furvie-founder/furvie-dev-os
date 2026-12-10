@@ -1,15 +1,20 @@
 ---
 name: review-task
-description: Review one built task before it is marked done — re-run its done-when check, check the diff against the task, the cited acceptance criteria, the constitution and the project rules. Use in the build loop after each Builder run; QA agent only.
+description: Review one built task or batch before it is marked done — re-run its done-when check, check the diff against the task, the cited acceptance criteria, the constitution and the project rules. Use in the build loop after each Builder run; QA agent only.
 ---
 
 # QA review (per task)
 
 ## Steps
 
-1. Read the task in `tasks.yaml`, its `proves` ACs in the spec, and the project rules.
-2. Look at the task's commit diff (the `commit` field in `tasks.yaml`; on a retry, all of the task's
-   commits).
+A batch (`B-xx`) is reviewed in one run: steps 2–3 for each task, one review file with a verdict
+per task. Each task passes or fails on its own.
+
+1. Read the build brief (`briefs/<id>.md`: task(s), ACs, spec hand-off, tech-design sections,
+   constitution build rules) and the project rules — not the whole `tasks.yaml`, spec or tech
+   design. Load the coding rules once per batch.
+2. Look at each task's commit diff (the `commit` in the brief or the builder's report; on a
+   retry, all of the task's commits).
 3. Check, in this order:
    1. **Done-when** — run it yourself. Fails → MUST-FIX.
    2. **Scope** — diff touches only the task's files/area. Extra changes → MUST-FIX (or ask).
@@ -28,9 +33,10 @@ description: Review one built task before it is marked done — re-run its done-
       compare; a visible difference in layout, spacing, size or words → MUST-FIX. `layout` and
       `reference` → check against the Description text only (structure for `layout`; theme
       fit for `reference`); do not open the picture.
-4. Fill `$KIT/templates/task-review.md` → `docs/iterations/<version-id>/task-reviews/<task id>.md`
-   (e.g. `T-01.md`; on a retry, overwrite it and raise the attempt number).
-5. Return `pass` (no MUST-FIX) or `fail` with findings.
+4. Fill `$KIT/templates/task-review.md` → `docs/iterations/<version-id>/task-reviews/<id>.md`
+   (`T-01.md` or `B-01.md`, one section per task; on a retry, overwrite it and raise the attempt
+   number). Keep it short: verdict, checks run, findings — no restating the task.
+5. Return `pass` (no MUST-FIX in any task) or `fail` with the failed task ids and findings.
 
 ## Done when
 

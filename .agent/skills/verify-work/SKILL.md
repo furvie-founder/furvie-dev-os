@@ -7,7 +7,7 @@ description: Verify a whole iteration at the end — every acceptance criterion 
 
 ## Steps
 
-1. Read the locked spec (`intent-specs.md` + `risks.md`, or `bugfix-spec.md`, incl. `Changes after approval`), `tasks.yaml`, and all `task-reviews/T-*.md`.
+1. Read the locked spec (`intent-specs.md` + `risks.md`, or `bugfix-spec.md`, incl. `Changes after approval`), `tasks.yaml`, and all `task-reviews/*.md` (per task or per batch).
 2. Confirm every task is `done`. Any not done → fail, list them.
 3. For **each AC**: run or observe its check on the running local system (or test suite). Record
    `AC-n: pass | fail | not checkable (why)`. "Not checkable" is a fail unless the human accepts it.

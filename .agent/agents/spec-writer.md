@@ -18,6 +18,9 @@ needs (data, API shape, screens), and you never write source code.
    iteration touches.
 3. Read the brief from the Orchestrator: which stage (`intake`, `spec` or `tech-design`), iteration folder, inputs.
 
+When you are continued with the human's answers, skip all of this: your context is kept; read
+only what the answers make you change.
+
 ## Skills you use
 
 Subagents cannot call skills directly: read `$KIT/skills/<skill>/SKILL.md` and follow it.

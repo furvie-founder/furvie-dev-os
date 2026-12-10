@@ -133,7 +133,15 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    not the whole `tasks.yaml`, spec, tech design or this file. When the brief is not enough,
    the agent opens the section it needs — quality first, tokens second. Script warnings
    (missing AC, no `design_refs`) go to the agent's brief as a note.
-7. **What never gets cut:** every `done_when` run by the builder and re-run by a fresh qa; qa
+7. **Short reports, minimal code.**
+   - Agent → orchestrator reports (the output contracts) are terse: fragments are fine, at most
+     ~15 lines plus any questions, no restating the brief, no pleasantries, no summary of what the files already
+     say. Anything the human reads — spec, intake, design, reviews, gate summaries, questions
+     — stays in plain, full English (§3.3).
+   - Code: write only what the task needs — no speculative helpers, options, abstractions,
+     config or comments that repeat the code. Never at the cost of an AC case, an error path,
+     input validation or a test the spec or project rules ask for.
+8. **What never gets cut:** every `done_when` run by the builder and re-run by a fresh qa; qa
    and griller independent of the author; every AC checked in verify; risky tasks alone on
    Opus · high; every gate a human yes.
 

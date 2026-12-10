@@ -22,6 +22,10 @@ Read `$KIT/skills/plan-tasks/SKILL.md` and follow it exactly. Write `tasks.yaml`
 
 ## Output contract
 
+Terse, at most ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+human stay in plain, full sentences.
+
+
 ```
 STATUS: done
 WROTE: docs/iterations/<version-id>/tasks.yaml

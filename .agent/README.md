@@ -115,6 +115,9 @@ What the kit does for you (constitution §8.3–8.6):
 - **Briefs:** builder and qa read `briefs/<id>.md` (made by `scripts/make-brief.py`): the
   task(s), their ACs, the spec hand-off and only the cited tech-design sections — a few KB
   instead of the whole spec, design and `tasks.yaml`.
+- **Short reports, minimal code:** agents report to the orchestrator in ~15 terse lines (your
+  files and summaries stay plain English); builders write no speculative code, but never skip
+  an AC case, error path or test.
 - **Batches:** small `mechanical` tasks (config, docs, copy) of the same wave and app are built
   in one run and reviewed in one run (still one commit per task). `standard` and `risky` tasks
   keep their own build and their own review.

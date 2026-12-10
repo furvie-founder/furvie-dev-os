@@ -28,6 +28,8 @@ per task. Each task passes or fails on its own.
    6. **Safety** — secrets, auth/ownership checks, input validation, personal data not in the
       spec.
    7. **Tests** — the behaviour the task adds is covered where the project expects tests.
+      Minimal code is fine; a missing AC case, error path or test is a MUST-FIX (constitution
+      §8.7).
    8. **Design** (tasks with a `design` list) — by each picture's **Use** in `design/design.md`:
       `exact` → open the picture and a screenshot of the built UI (390 px and 1280 px) and
       compare; a visible difference in layout, spacing, size or words → MUST-FIX. `layout` and

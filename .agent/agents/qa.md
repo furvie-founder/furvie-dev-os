@@ -26,6 +26,10 @@ Subagents cannot call skills directly: read `$KIT/skills/<skill>/SKILL.md` and f
 
 ## Output contract
 
+Terse, at most ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+human stay in plain, full sentences.
+
+
 ```
 STATUS: pass | fail
 SKILL: review-task | verify-work

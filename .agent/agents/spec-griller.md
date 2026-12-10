@@ -38,6 +38,10 @@ The brief names the skill — read it and follow it exactly:
 
 ## Output contract
 
+Terse, at most ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+human stay in plain, full sentences.
+
+
 ```
 STATUS: questions
 ROUND: <n>

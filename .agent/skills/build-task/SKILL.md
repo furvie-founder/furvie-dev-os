@@ -32,7 +32,8 @@ order, one commit per task. Load the coding rules (step 1) once for the whole ba
    the spec, tech design or task — above all any architecture change (constitution §13) — →
    spec gap, stop.
 4. **Build** — smallest change that satisfies the
-   task; match existing patterns; no unrelated refactors.
+   task; match existing patterns; no unrelated refactors, no speculative code (constitution
+   §8.7) — but every AC case, error path, validation and test the task needs.
 5. **Check** — run `done_when`. Also run the project's lint and typecheck for the touched app if
    `project.yaml > commands` defines them. Fix failures that are inside this task's scope.
 6. **Update the task** — in `tasks.yaml`: `status: in_review`, `attempts` + 1.

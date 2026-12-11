@@ -14,6 +14,14 @@ human language. Output from `$KIT/templates/intake.md`.
 1. Read `input.md`, `state.yaml` (type, version, `research`), `project.yaml` and
    `docs/product/overview.md`. For an upgrade or bugfix, read the earlier iteration's
    `iteration.md` (or `bugfix-spec.md`).
+1b. **Scope first** (constitution §8.4, §8.9) — for every input, typed or roadmap-built: list
+   the separate things it asks for (outcomes, capabilities). Over the scope limits for the
+   track (`lite` 1 outcome · 2 capabilities; `full` 1 outcome · 4 capabilities) → write
+   nothing else yet. Return as your **first** question a split proposal: the
+   first slice for this iteration (recommended, with why), the rest as new roadmap rows (ids,
+   titles, size), and "keep it whole" as an option. Continue only with the slice the human
+   picks — the other parts go under "Out of scope" with their new row ids. Never shorten or
+   drop detail inside the slice to make it look small.
 2. **Format.** Put every piece of the input under the template's headings. Something that fits two
    headings goes under both. Empty heading → "Not given yet."
 3. **Language.** Plain, everyday English sentences a non-technical person can read. Fix grammar,
@@ -42,7 +50,8 @@ human language. Output from `$KIT/templates/intake.md`.
    "Decide in grill" items (copy them under Unknowns, marked "decide in grill"). When the
    sources disagree, the "Decisions that override" list and `overview.md` win; anything still
    unresolved is a question. Return `questions: none` when there are none — the orchestrator
-   then auto-passes the intake gate.
+   then auto-passes the intake gate. A row over the scope limits is never auto-passed: the
+   split question (step 1b) goes to the human.
 8. **Design pictures** (only when `design/` exists): open each picture **once** and fill
    `design/design.md` — the Pictures table and one Description per picture (layout, parts, exact
    words, colours and fonts mapped to `theme.md` roles, states shown and missing). Ask the human,

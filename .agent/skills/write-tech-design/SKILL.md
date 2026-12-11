@@ -8,12 +8,12 @@ description: Turn a locked spec into tech-design.md — data, backend structure,
 Output: `docs/iterations/<version-id>/tech-design.md` from `$KIT/templates/tech-design.md`.
 Definitions of architecture, BIG and SMALL: constitution §13.
 
-**Size** (constitution §8.4): at most 120 lines (`lite` track — SMALL only; anything BIG → stop
-and ask the human to switch to `full`) or 350 lines (`full`). Number every section (`## 2.`,
-`### 2.1`) — tasks cite them by number in `design_refs`, and only the cited sections reach the
-builder. Tables and short bullets, no prose that repeats the spec, no code beyond signatures.
-Detail that is needed but long (full env lists, error tables, config, migration steps, contracts)
-→ `details/<topic>.md`, linked from its section; it has no cap (constitution §8.4).
+Number every section (`## 2.`, `### 2.1`) — tasks cite them by number in `design_refs`, and
+only the cited sections reach the builder. Write all the detail the build needs; no length limit
+(constitution §8.4). Prefer tables and short bullets to prose that repeats the spec. Long detail
+only some tasks need (full env lists, error tables, migration steps, contracts) may go in
+`details/<topic>.md`, linked from its section. `lite` track: SMALL only — anything BIG → stop and
+ask the human to switch to `full`.
 
 ## Steps
 

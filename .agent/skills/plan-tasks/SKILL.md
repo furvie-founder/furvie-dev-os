@@ -27,8 +27,8 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
      plus any detail file it needs (`"details/env.md"`, or one heading: `"details/env.md#api"`).
      Only these sections reach the builder (constitution §8.6), so list every one it needs —
      and none it does not. No design → `[]`.
-   - `notes` — at most 5 short lines; never copy spec or design text into notes (cite the
-     section in `design_refs` instead).
+   - `notes` — what the builder needs that the cited sections do not say; never copy spec or
+     design text into notes (cite the section in `design_refs` instead, so it is not read twice).
    - `design` — the pictures this task builds from (`design/design.md` rows; the `.crop.png`
      when there is one). Only its own pictures; empty for non-UI tasks.
    - `needs_human` — true if the task needs an account, a secret, a purchase or a decision.
@@ -45,9 +45,9 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    the same wave and app that are `mechanical`, at most 4 tasks and about 3h (S = ½h, M = 1h,
    L = 2h) per batch. Every `standard` and every `risky` task is its own batch, so it gets its
    own build and its own qa review. A batch's model and effort are the highest of its tasks.
-4c. **Caps** (constitution §8.4): at most 8 tasks (`lite`) or 15 (`full`); `done_when` 2 lines
-   (`lite`) or 3 (`full`). Prefer fewer, cohesive tasks (one app shell = one task, not five).
-   Over the cap → return `STATUS: spec_gap` with a split proposal.
+4c. **Signals** (constitution §8.4): more than ~8 tasks (`lite`) or ~15 (`full`) → say so in the
+   SUMMARY; never merge or drop work to hit a number. Prefer cohesive tasks (one app shell =
+   one task, not five) because each task costs a build and a review — not to look small.
 5. Architecture check: every tech-design item has a task that builds it. If a task needs an
    architecture change (constitution §13) that the tech design does not have — or the stage was
    skipped — stop and return `STATUS: spec_gap`. Never plan it silently.
@@ -64,4 +64,4 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
 - Every AC and every tech-design item is covered, every task has a runnable `done_when`, no task is bigger than L, and no
   dependency cycle exists.
 - Every task has a `batch`; only `mechanical` tasks share a batch, never across waves or apps; the
-  task count is within the cap.
+  task count is reported in the SUMMARY.

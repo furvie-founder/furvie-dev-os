@@ -45,7 +45,7 @@ Detail files (`details/*.md`) linked from the design are part of it: review them
 
 1. Go through the checklist **once**. Findings go under `## Tech design review` → `### Round 1`,
    id `T-1.<n>`, level (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation —
-   3–4 lines each. Over the size cap (§8.4) → MAJOR "cut or split".
+   3–4 lines each. Missing detail the build needs → MAJOR; length alone is never a finding.
 2. Return **every** BLOCKER and MAJOR in this one round (up to 8). MINORs are not asked: list
    them as `MINORS:` with the recommended answer each.
 3. Answers (you are continued with them — context kept): record each verbatim, apply it to

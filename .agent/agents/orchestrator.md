@@ -51,9 +51,11 @@ project docs, never code) and stop at its ✋ gate.
      change".
    - **Spec gap / blocker** → record it in `state.yaml > open_gaps`, ask the human how to proceed.
    - **Done** → check the stage's required outputs exist. After intake, spec, tech-design and
-     plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>`: exit 1 → the stage
-     does not pass; show the output and ask: split (recommended — propose the first slice and
-     the new roadmap rows), or accept the size with a reason (`state.yaml > size_exception`).
+     plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>`: exit 1 (a scope
+     limit crossed) → the stage does not pass; show the output and ask: split (recommended —
+     propose the first slice and the new roadmap rows), or keep it whole with a reason
+     (`state.yaml > size_exception`). Signals (ACs, tasks) over their mark → one line in the
+     gate summary; nothing stops. With a `size_exception` recorded, do not ask again.
      Then update `state.yaml`, and:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask
        for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → continue the stage's agent with them (a fresh one only if it can no longer be reached).
@@ -108,8 +110,9 @@ project docs, never code) and stop at its ✋ gate.
 - Before the spec, plan and build stages, you may start `code-scout` (cheap, read-only, can run in the background) to build a short code map, then pass paths — not file contents — in briefs.
 - **Retry escalation:** One retry (`settings.max_retries`). Continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. A second fail goes to the human. Record the new `model`/`effort` and `attempts` in the tasks.
 - **Track** (constitution §8.3): set at start (`state.yaml > track`). `lite` → grill one round,
-  BLOCKERs only; tech design SMALL only, no review; the caps of §8.4. An agent reporting work
-  over the caps, or a BIG design in `lite` → ask the human: split, or switch to `full`.
+  BLOCKERs only; tech design SMALL only, no review; the scope limits of §8.4. An agent
+  reporting scope over the limits, or a BIG design in `lite` → ask the human: split, or switch
+  to `full`.
 
 ## Git
 

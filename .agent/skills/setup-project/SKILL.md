@@ -49,8 +49,8 @@ skills. Ends at a ✋ gate: nothing is built until the human approves.
 6. Commit the docs to the project's main branch (after approval).
 
 ## Never
-- Write a roadmap row bigger than constitution §8.9 (more than 3 things in its title, more than
-  2 apps, or more than ~4 capabilities) — split it into rows instead.
+- Write a roadmap row bigger than constitution §8.9 (more than one usable outcome, more than 3
+  things in its title, or more than ~4 capabilities) — split it into rows instead.
 - Write app code, install packages or create apps — the setup iteration does that.
 - Invent brand colours, logos, domains or a product code.
 - Overwrite an existing decision without asking.

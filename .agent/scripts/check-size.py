@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Check an iteration against the size caps (constitution §8.4). Costs no model tokens.
+"""Check an iteration's SCOPE against the track limits (constitution §8.4). No model tokens.
 
 Usage (from dev-os/):
   python3 -I .agent/scripts/check-size.py <iteration-folder> [--track lite|full]
 
-Reads the track from state.yaml unless --track is given. Checks whatever files exist so far,
-so it can run after intake, spec, tech design and plan. Prints one line per measure and exits:
-  0 = within caps · 1 = over a cap (stop, offer a split) · 2 = usage error
-Detail files (details/*.md) are never counted.
+Scope is what the iteration delivers — one outcome, its capabilities — never how long its documents
+are. Document length is not measured at all. Apps (shared packages excluded), ACs and tasks
+are printed as signals only.
+
+Reads the track from state.yaml unless --track is given; checks whatever files exist so far,
+so it can run after intake, spec, tech design and plan. Exit:
+  0 = within scope (signals may still be noted) · 1 = a scope limit crossed · 2 = usage error
+A recorded `size_exception:` in state.yaml turns exit 1 into a note (the human chose).
 """
 import argparse
 import os
@@ -16,15 +20,8 @@ import sys
 
 import yaml
 
-CAPS = {  # measure: (lite, full)
-    "capabilities": (2, 4),
-    "acceptance criteria": (10, 25),
-    "intent-specs.md lines": (150, 400),
-    "tech-design.md lines": (120, 350),
-    "tasks": (8, 15),
-}
-# a single task's done_when / notes, in lines of ~100 characters
-TASK_TEXT = {"done_when": (2, 3), "notes": (5, 5)}
+LIMITS = {"capabilities": (2, 4)}                                  # (lite, full) — stop
+SIGNALS = {"apps touched": (1, 3), "acceptance criteria": (10, 25), "tasks": (8, 15)}  # note only
 
 
 def read(path):
@@ -34,8 +31,22 @@ def read(path):
         return f.read()
 
 
-def lines(text):
-    return len([l for l in text.splitlines() if l.strip()])
+def package_names(it):
+    """Apps with `kind: package` in the project's .agent/project.yaml — shared code, not apps."""
+    root = os.path.abspath(it)
+    for _ in range(4):  # <root>/docs/iterations/<id>
+        root = os.path.dirname(root)
+        text = read(os.path.join(root, ".agent", "project.yaml"))
+        if text:
+            names, current = set(), None
+            for line in text.splitlines():
+                m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+                if m:
+                    current = m.group(1)
+                elif current and re.match(r"^\s+kind:\s*package\b", line):
+                    names.add(current)
+            return names
+    return set()
 
 
 def main():
@@ -49,13 +60,15 @@ def main():
         return 2
 
     # text match, not a YAML parse: a hand-edited state.yaml must not break the check
-    m = re.search(r"^track:\s*(lite|full)\b", read(os.path.join(it, "state.yaml")) or "", re.M)
+    state = read(os.path.join(it, "state.yaml")) or ""
+    m = re.search(r"^track:\s*(lite|full)\b", state, re.M)
     track = a.track or (m.group(1) if m else "full")
+    exc = re.search(r"^size_exception:\s*(?!null\s*$)(\S.*)$", state, re.M)
     col = 0 if track == "lite" else 1
     found = {}
 
-    it_doc = read(os.path.join(it, "iteration.md"))
     caps_doc = read(os.path.join(it, "capabilities.md"))
+    it_doc = read(os.path.join(it, "iteration.md"))
     if caps_doc:
         found["capabilities"] = len(set(re.findall(r"^#+\s*(C-\d{3})", caps_doc, re.M)))
     elif it_doc:
@@ -64,43 +77,43 @@ def main():
     spec = read(os.path.join(it, "intent-specs.md")) or read(os.path.join(it, "bugfix-spec.md"))
     if spec:
         found["acceptance criteria"] = len(set(re.findall(r"^\|\s*(AC-\d+)\s*\|", spec, re.M)))
-        if os.path.exists(os.path.join(it, "intent-specs.md")):
-            found["intent-specs.md lines"] = lines(spec)
 
-    design = read(os.path.join(it, "tech-design.md"))
-    if design:
-        found["tech-design.md lines"] = lines(design)
-
-    over = []
     plan = read(os.path.join(it, "tasks.yaml"))
     if plan:
-        tasks = (yaml.safe_load(plan) or {}).get("tasks") or []
-        found["tasks"] = len(tasks)
-        for t in tasks:
-            for key, cap in TASK_TEXT.items():
-                v = t.get(key)
-                if not v:
-                    continue
-                text = "\n".join(map(str, v)) if isinstance(v, list) else str(v)
-                n = sum(max(1, -(-len(l) // 100)) for l in text.splitlines() if l.strip())
-                if n > cap[col]:
-                    over.append("%s %s: %d lines (cap %d)" % (t.get("id"), key, n, cap[col]))
+        try:
+            tasks = (yaml.safe_load(plan) or {}).get("tasks") or []
+        except yaml.YAMLError:
+            tasks = [{"app": x} for x in re.findall(r"^\s+app:\s*(\S+)", plan, re.M)]
+        found["tasks"] = len(tasks) or len(re.findall(r"^\s*- id: T-", plan, re.M))
+        packages = package_names(it)
+        apps = {str(t.get("app")) for t in tasks
+                if t.get("app") and str(t.get("app")).lower() not in ("none", "all", "root", "-")
+                and str(t.get("app")) not in packages}
+        if apps:
+            found["apps touched"] = len(apps)
 
     print("track: %s" % track)
-    for measure, cap in CAPS.items():
-        if measure not in found:
-            continue
-        n, c = found[measure], cap[col]
-        flag = "OVER" if n > c else "ok"
-        if n > c:
-            over.append("%s: %d (cap %d)" % (measure, n, c))
-        print("%-24s %4d / %-4d %s" % (measure, n, c, flag))
-    if over:
-        print("\nOVER THE CAP — stop and offer the human a split (constitution §8.4):")
-        for o in over:
-            print("  - " + o)
+    crossed = []
+    for name, lim in LIMITS.items():
+        if name in found:
+            n, c = found[name], lim[col]
+            print("%-20s %4d / %-3d %s" % (name, n, c, "OVER LIMIT" if n > c else "ok"))
+            if n > c:
+                crossed.append("%s: %d (limit %d)" % (name, n, c))
+    for name, mark in SIGNALS.items():
+        if name in found:
+            n, c = found[name], mark[col]
+            print("%-20s %4d   ~%-3d %s" % (name, n, c, "signal: above usual" if n > c else "ok"))
+
+    if crossed and exc:
+        print("\nScope over the limit, kept whole by the human: " + exc.group(1).strip())
+        return 0
+    if crossed:
+        print("\nSCOPE LIMIT CROSSED — offer the human a split, or keep whole with a reason (§8.4):")
+        for c in crossed:
+            print("  - " + c)
         return 1
-    print("\nwithin caps")
+    print("\nwithin scope (document length is never limited)")
     return 0
 
 

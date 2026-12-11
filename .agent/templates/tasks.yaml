@@ -17,7 +17,7 @@ tasks:
     proves: [AC-01]                        # acceptance criteria (from intent-specs.md) this task makes true
     design: []                             # pictures from design/design.md this task builds from (UI tasks only)
     design_refs: []                        # tech-design.md sections + detail files it needs, e.g. ["2.1", "details/env.md"] — only these reach the builder
-    done_when: "<command from project.yaml > commands, or an observable check>"   # ≤ 2–3 lines (constitution §8.4)
+    done_when: "<command from project.yaml > commands, or an observable check>"
     size: S                                # S <30m · M <1h · L <2h
     risk: standard                         # mechanical | standard | risky  (sets model + effort, constitution §12)
     model: sonnet                          # haiku | sonnet | opus

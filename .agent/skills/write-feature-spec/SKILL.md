@@ -8,13 +8,12 @@ description: Write the iteration's spec files from an approved intake and iterat
 Outputs from `$KIT/templates/`: `capabilities.md`, `intent-specs.md`, `risks.md`. Ids restart in
 every iteration (constitution §14).
 
-**Size** (constitution §8.4, by `state.yaml > track`): at most 10 ACs (`lite`) or 25 (`full`)
-for the whole iteration. More needed → stop and return a split proposal (options +
-recommendation) instead of writing past the cap. Write for a builder, not a reader of every
-detail: no restating the intake, no section filled just because the template has it ("none" is
-fine), decisions written once where they apply — not in a separate log. Detail a builder needs
-but that would bloat the IS (exact copy, long value lists, field-by-field rules) → a detail file
-`details/<topic>.md`, linked from the IS (constitution §8.4).
+**Scope** (constitution §8.4): the scope was checked at intake. If writing the spec shows more
+capabilities than the track allows (`lite` 2, `full` 4), stop and return a split proposal. Never
+shorten the spec to look small: write every AC, case and detail the work needs. Write for a
+builder: no restating the intake, "none" for a section with nothing to say, each decision
+written once where it applies. Long detail only some tasks need may go in
+`details/<topic>.md`, linked from the IS, so briefs carry only what each builder needs.
 
 ## Steps
 

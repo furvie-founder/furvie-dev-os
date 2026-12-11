@@ -99,33 +99,35 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
      Grill: one round, BLOCKERs only. Tech design: SMALL only, never reviewed (anything BIG →
      ask the human to switch to `full`).
    - `full` — everything else. The stages as the workflow lists them.
-4. **Size caps** — bigger than this means the iteration is too big: the agent stops and offers a
-   split (options + recommendation), it does not write past the cap.
-   | | `lite` | `full` |
+4. **Scope, not length.** An iteration is kept small by limiting **what it delivers**, never by
+   limiting how much is written about it. No document has a line limit, and the spec, design and
+   tasks hold every detail and every case the work needs — trimming detail to look small is
+   forbidden.
+   | Scope limit | `lite` | `full` |
    | --- | --- | --- |
+   | outcomes a user or developer can use on their own | 1 | 1 |
    | capabilities | 2 | 4 |
-   | acceptance criteria (whole iteration) | 10 | 25 |
-   | `intent-specs.md` | 150 lines | 400 lines |
-   | tasks | 8 | 15 |
-   | `tech-design.md` | 120 lines | 350 lines |
-   | one task's `done_when` | 2 lines | 3 lines |
-   | one task's `notes` | 5 lines | 5 lines |
-   One AC may cover several error cases of one behaviour, but each case keeps its own named
-   check; write only the cases that apply. Caps never drop a needed case — over the cap → split.
-   **Detail files:** the caps count the main files only. Detail the work really needs (exact
-   variable lists, error tables, config values, long contracts, step-by-step setup, UI copy)
-   goes in `docs/iterations/<version-id>/details/<topic>.md` — no cap, one topic per file,
-   linked from the spec or design section it belongs to and grilled/reviewed with it. Tasks
-   cite them in `design_refs` (`details/env.md`), so only the builders that need one get it.
-   Never cut needed detail to meet a cap; never use a detail file to hide scope.
-   **Checked by a script, not by judgement:** the orchestrator runs
+   Apps, AC and task counts are **signals**, not limits: they are reported (`lite` ~1 app,
+   ~10 ACs, ~8 tasks · `full` ~3 apps, ~25 ACs, ~15 tasks; shared packages are not apps) so the
+   human can see when a "small" iteration is quietly growing. They never stop a stage, never
+   split one outcome across iterations, and never mean cutting cases.
+   **Checked first at intake, for every input** — typed by the human, a file, or built from the
+   roadmap: `write-intake` lists the separate things the input asks for and checks them against
+   the scope limits before anything else is written (§8.9).
+   **Checked again by a script:** the orchestrator runs
    `python3 -I $KIT/scripts/check-size.py <iteration folder>` after intake, spec, tech design
-   and plan. Exit 1 (over a cap) → the stage does not pass; the human chooses: split (below), or
-   accept the size for this iteration with a reason recorded in `state.yaml > size_exception`.
+   and plan (no model tokens). A scope limit crossed → the stage does not pass; the human
+   chooses: split (below), or keep it whole with a reason recorded in
+   `state.yaml > size_exception`. Signals over their mark → shown at the gate, nothing stops.
    **Split:** the iteration keeps the first slice that delivers something usable on its own;
    the rest becomes new `planned` roadmap rows (same feature → next PATCH ids, e.g.
    `0.1.0-sign-in-google`, `0.1.1-sign-in-magic-link`), each listed in this iteration's
    Out of scope with its new id. Roadmap rows change only with the human's yes (§10.3).
+   **Detail files** (optional): long detail that only some tasks need (full variable lists,
+   error tables, contracts, setup steps, UI copy) may live in
+   `docs/iterations/<version-id>/details/<topic>.md`, linked from its spec or design section and
+   reviewed with it. Tasks cite them in `design_refs`, so a builder's brief carries only the
+   detail it needs. This is about what each agent reads, not about making documents shorter.
 5. **Rounds** — question rounds are the most expensive thing in the kit.
    - Ask every question a stage has in **one** round (up to 8, most important first). A second
      round only for follow-ups the answers raised. After 2 rounds, anything still open goes to
@@ -151,17 +153,19 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    - Code: write only what the task needs — no speculative helpers, options, abstractions,
      config or comments that repeat the code. Never at the cost of an AC case, an error path,
      input validation or a test the spec or project rules ask for.
-8. **What never gets cut:** every `done_when` run by the builder and re-run by a fresh qa; qa
+8. **What never gets cut:** the detail and cases the work needs (§8.4); every `done_when` run by the builder and re-run by a fresh qa; qa
    and griller independent of the author; every AC checked in verify; risky tasks alone on
    Opus · high; every gate a human yes.
-9. **Roadmap rows are slices.** Size is decided where an iteration is born, the roadmap row:
-   - one row = one outcome a user or developer can use on its own, about 1–4 capabilities;
-   - the Title names at most 3 things; more → it is several rows;
-   - one row touches at most 2 apps (setup included: monorepo + api, app shells, ui + theme are
-     separate rows);
-   - each row carries a size guess in Notes: `size: lite` or `size: full`.
-   `/run next` and `/run feature` check the row or input against this before creating anything,
-   and propose a split first when it fails.
+9. **Every iteration is one slice — at intake and on the roadmap.** The scope limits (§8.4) apply
+   wherever an iteration is born:
+   - **Input for an iteration** (`/run feature`, `/run bugfix`, `/run next`, any `--input`
+     file): before intake writes anything, list the separate things asked for. More than the
+     scope limits → intake returns a split proposal (first slice now, the rest as new roadmap
+     rows) as its first question. Nothing else is written until the human answers.
+   - **Roadmap rows:** one row = one usable outcome, about 1–4 capabilities; its Title names
+     at most 3 things; Notes carry a size guess (`size: lite|full`). Setup is sliced too
+     (monorepo + api, app shells, ui + theme are separate rows).
+   - The human can always keep it whole: the reason goes in `state.yaml > size_exception`.
 
 ## 9. Honesty
 

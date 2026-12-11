@@ -12,7 +12,7 @@ sheet: <feature-sheet rows> · decide in grill: <open choices>` — any part may
 `(_mobile)` = both versions.
 
 **Row size** (constitution §8.9): one row = one outcome usable on its own, about 1–4
-capabilities, at most 3 things in the Title, at most 2 apps. Bigger → several rows: the same
+capabilities, at most 3 things in the Title. Bigger → several rows: the same
 feature takes the next PATCH ids (`0.1.0-sign-in-google`, `0.1.1-sign-in-magic-link`).
 
 Status: planned · in progress · waiting on human · blocked · done · cancelled

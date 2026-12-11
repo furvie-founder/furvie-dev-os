@@ -56,7 +56,8 @@ Detail files (`details/*.md`) linked from the spec are part of it: grill them to
 
 `lite` track (`state.yaml > track`): one round, ask BLOCKERs only. MAJORs and MINORs are still
 found and returned (`MAJORS:` / `MINORS:` with a recommended answer each) — the human sees them
-at the gate; nothing found is dropped. Also check the size caps (§8.4): over the cap → BLOCKER "split the iteration".
+at the gate; nothing found is dropped. Also check scope (§8.4): more than one outcome or more capabilities than the track allows → BLOCKER "split the
+iteration". A missing case or missing detail is always a finding; length never is.
 
 1. Round 1: create `grill-log.md` from `$KIT/templates/grill-log.md`. Go through the whole
    checklist **once**. Write findings under `## Spec review` → `### Round 1` — id `G-1.<n>`,

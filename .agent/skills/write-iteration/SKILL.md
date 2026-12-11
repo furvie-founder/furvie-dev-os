@@ -18,11 +18,10 @@ Outputs: `iteration.md` from `$KIT/templates/iteration.md` and `strategic-outcom
    - What it delivers and why now — 2–4 sentences each, from the intake.
    - The "In this iteration" table: leave rows as placeholders (`C-001 <name>`) — the spec stage
      fills ids. Name the capabilities you expect, in plain words.
-   - **Scope** (constitution §8.4): more than one usable outcome, or more than 2 (`lite`) / 4
-     (`full`) capabilities → stop before writing the outcome and
-     return a split proposal: the first slice for this iteration (recommended) and the new
-     roadmap rows for the rest, with ids, titles and size. (Intake checks this first; this is
-     the second look, once the capabilities are named.)
+   - **Size** (constitution §8.4): now that the capabilities are named, look again. If they
+     hold more than one usable outcome and nobody has decided on size yet
+     (`state.yaml > size_decision`), return a split proposal (recommended first slice, the
+     rest as roadmap rows, or keep whole) before writing the outcome.
    - Out of scope (from the intake) and **Downstream**: what depends on this shipping, what comes
      after.
 3. **strategic-outcome.md** — `SO-001`:

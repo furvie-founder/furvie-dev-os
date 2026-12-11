@@ -10,7 +10,7 @@ tasks:
     app: <app name from project.yaml>
     skill: <coding skill from CODING-KIT.md, or none>   # e.g. typeorm-add-entity; loads its guidelines
     wave: 1
-    batch: B-01                            # built + reviewed together: mechanical tasks only (same wave and app, ≤ 4 tasks, ≤ ~3h); standard/risky → own batch
+    batch: B-01                            # built + reviewed together: small mechanical tasks of one wave and app; standard/risky → own batch
     depends_on: []
     files:
       - <real path, new or existing>

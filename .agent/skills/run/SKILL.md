@@ -45,15 +45,11 @@ project already records.
    resume it (`/run resume`), or start the next one anyway (stacked on it). Never start two
    silently.
 3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
-3b. **Size check** (constitution §8.9) — before anything else, read the row (and the sheet rows
-   and Stitch screens its Notes name) and count the separate things it asks for. More than 3
-   things in the Title, more than one usable outcome, or more than ~4 capabilities → do not
-   start it. Propose a split: the rows (ids, titles, Notes, size) with the first slice
-   recommended to start now, and ask. On yes, rewrite the row into those rows in `roadmap.md`
-   (commit on `main` of the project repo, after the human's yes) and start the first one.
-   Confirm in one line, with the track (constitution §8.3) and your recommendation:
-   "Next: <version id> — <title>. Start as lite or full? (recommended: <x> — <reason>)" and
-   wait for the answer.
+3b. **Size** (constitution §8.4, §8.9) — read the row (and the sheet rows and Stitch screens its
+   Notes name). If it plainly holds more than one usable outcome, propose the split before
+   starting (recommended first slice, the rest as rows, or keep whole) and ask; on a split,
+   rewrite the row into those rows in `roadmap.md` (commit on the project repo's `main`, after
+   the human's yes) and start the first one. Not plain → start; intake judges it (step 1b).
 4. **Start** it as a new iteration with the row's version id and title (steps 2–8 below), with
    `state.yaml > source: roadmap`. Instead of asking for input, write `input.md` from:
    - the roadmap row (title, scope, release, Notes);
@@ -86,11 +82,9 @@ project already records.
    - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
    - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
    - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
-   **Scope check** first (constitution §8.9), on the input as given (typed, `--input` file or
-   pointed-to files): more than one usable outcome or more than ~4 capabilities → propose a
-   split into roadmap rows (next PATCH ids of this feature) and start only
-   the first slice, on the human's yes. Unsure → start, and intake checks it properly (step 1b
-   of `write-intake`).
+   **Size** first (constitution §8.4, §8.9): if the input plainly holds more than one usable
+   outcome, propose a split into roadmap rows (next PATCH ids of this feature) or keep whole,
+   and ask. Not plain → start; intake judges it (step 1b of `write-intake`).
    A roadmap row already planned for this feature keeps its number. Confirm the id, title and
    **track** with the human in one line before creating anything: "<id> — <title>. Lite or
    full? (recommended: <x> — <reason>)" (constitution §8.3: `lite` = no tables, auth, payments

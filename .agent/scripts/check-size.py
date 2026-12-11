@@ -1,17 +1,12 @@
 #!/usr/bin/env python3
-"""Check an iteration's SCOPE against the track limits (constitution §8.4). No model tokens.
+"""Show an iteration's size next to the usual sizes (constitution §8.4). No model tokens.
 
 Usage (from dev-os/):
   python3 -I .agent/scripts/check-size.py <iteration-folder> [--track lite|full]
 
-Scope is what the iteration delivers — one outcome, its capabilities — never how long its documents
-are. Document length is not measured at all. Apps (shared packages excluded), ACs and tasks
-are printed as signals only.
-
-Reads the track from state.yaml unless --track is given; checks whatever files exist so far,
-so it can run after intake, spec, tech design and plan. Exit:
-  0 = within scope (signals may still be noted) · 1 = a scope limit crossed · 2 = usage error
-A recorded `size_exception:` in state.yaml turns exit 1 into a note (the human chose).
+Nothing is capped. This only reports capabilities, apps (shared packages excluded), ACs and
+tasks next to the usual size for the track, so the human can judge at the gate whether a split
+would help. Document length is never measured. Always exits 0 (2 on a usage error).
 """
 import argparse
 import os
@@ -20,8 +15,12 @@ import sys
 
 import yaml
 
-LIMITS = {"capabilities": (2, 4)}                                  # (lite, full) — stop
-SIGNALS = {"apps touched": (1, 3), "acceptance criteria": (10, 25), "tasks": (8, 15)}  # note only
+USUAL = {  # (lite, full) — reference points, never limits
+    "capabilities": (2, 4),
+    "apps touched": (1, 3),
+    "acceptance criteria": (10, 25),
+    "tasks": (8, 15),
+}
 
 
 def read(path):
@@ -59,11 +58,11 @@ def main():
         print("no such folder: " + it)
         return 2
 
-    # text match, not a YAML parse: a hand-edited state.yaml must not break the check
+    # text match, not a YAML parse: a hand-edited state.yaml must not break the report
     state = read(os.path.join(it, "state.yaml")) or ""
     m = re.search(r"^track:\s*(lite|full)\b", state, re.M)
     track = a.track or (m.group(1) if m else "full")
-    exc = re.search(r"^size_exception:\s*(?!null\s*$)(\S.*)$", state, re.M)
+    decided = re.search(r"^size_decision:\s*(?!null\s*$)(\S.*)$", state, re.M)
     col = 0 if track == "lite" else 1
     found = {}
 
@@ -92,28 +91,21 @@ def main():
         if apps:
             found["apps touched"] = len(apps)
 
-    print("track: %s" % track)
-    crossed = []
-    for name, lim in LIMITS.items():
+    above = []
+    print("track: %s   (usual sizes are reference points, not limits)" % track)
+    for name, usual in USUAL.items():
         if name in found:
-            n, c = found[name], lim[col]
-            print("%-20s %4d / %-3d %s" % (name, n, c, "OVER LIMIT" if n > c else "ok"))
-            if n > c:
-                crossed.append("%s: %d (limit %d)" % (name, n, c))
-    for name, mark in SIGNALS.items():
-        if name in found:
-            n, c = found[name], mark[col]
-            print("%-20s %4d   ~%-3d %s" % (name, n, c, "signal: above usual" if n > c else "ok"))
-
-    if crossed and exc:
-        print("\nScope over the limit, kept whole by the human: " + exc.group(1).strip())
-        return 0
-    if crossed:
-        print("\nSCOPE LIMIT CROSSED — offer the human a split, or keep whole with a reason (§8.4):")
-        for c in crossed:
-            print("  - " + c)
-        return 1
-    print("\nwithin scope (document length is never limited)")
+            n, u = found[name], usual[col]
+            print("%-20s %4d   usual ~%-3d %s" % (name, n, u, "above usual" if n > u else ""))
+            if n > u:
+                above.append(name)
+    if decided:
+        print("\nsize decided by the human: " + decided.group(1).strip())
+    elif above:
+        print("\nabove usual: %s — if this holds more than one usable outcome, offer a split "
+              "(constitution §8.4) or keep whole; the human decides." % ", ".join(above))
+    else:
+        print("\nusual size")
     return 0
 
 

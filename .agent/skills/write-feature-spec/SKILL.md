@@ -8,11 +8,11 @@ description: Write the iteration's spec files from an approved intake and iterat
 Outputs from `$KIT/templates/`: `capabilities.md`, `intent-specs.md`, `risks.md`. Ids restart in
 every iteration (constitution §14).
 
-**Scope** (constitution §8.4): the scope was checked at intake. If writing the spec shows more
-capabilities than the track allows (`lite` 2, `full` 4), stop and return a split proposal. Never
-shorten the spec to look small: write every AC, case and detail the work needs. Write for a
-builder: no restating the intake, "none" for a section with nothing to say, each decision
-written once where it applies. Long detail only some tasks need may go in
+**Detail** (constitution §8.4): no limit on length, ACs or capabilities — write every AC, case
+and detail the work needs. If writing the spec shows the work holds more than one usable
+outcome and size is not decided yet, return a split proposal with your recommendation. Write
+for a builder: no restating the intake, "none" for a section with nothing to say, each
+decision written once where it applies. Long detail only some tasks need may go in
 `details/<topic>.md`, linked from the IS, so briefs carry only what each builder needs.
 
 ## Steps

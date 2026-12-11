@@ -37,25 +37,24 @@ project docs, never code) and stop at its ✋ gate.
    last ran with (after any retry escalation), never below Sonnet — so a risky Opus task is
    reviewed on Opus. Never re-run a finished stage on another model.
 4. When the agent returns:
-   - **Questions** → ask the human all of them at once (up to 8, multiple-choice where
-     possible), then **continue the same agent** with the answers (SendMessage to its id — it
+   - **Questions** → ask the human all of them at once (grouped, most important first,
+     multiple-choice with a recommendation where possible), then **continue the same agent** with the answers (SendMessage to its id — it
      keeps its context; start a fresh one only if it can no longer be reached, and then tell it
      to read only the sections the answers change). In the intake stage, append the answers
      word for word to `input.md` under `## Answers (<date>)` first.
-     **Round limit** (constitution §8.5): count rounds in `state.yaml > stages[].rounds`. After
-     `settings.max_rounds` (lite grill: 1), do not start another: take what is still open to
-     the gate as a choice — accept as a known risk, or one more round.
+     **Rounds** (constitution §8.5): count them in `state.yaml > stages[].rounds` and the
+     findings opened / closed per round. A round that opens about as many as it closes → tell
+     the human and ask: continue, accept the rest as known risks, or rewrite that part.
      A grill or design review that returns `MINORS:` (or, in `lite`, `MAJORS:`) → do not ask
      them one by one; show them
      at the gate with their recommendations: "accept all recommended, or name the ones to
      change".
    - **Spec gap / blocker** → record it in `state.yaml > open_gaps`, ask the human how to proceed.
    - **Done** → check the stage's required outputs exist. After intake, spec, tech-design and
-     plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>`: exit 1 (a scope
-     limit crossed) → the stage does not pass; show the output and ask: split (recommended —
-     propose the first slice and the new roadmap rows), or keep it whole with a reason
-     (`state.yaml > size_exception`). Signals (ACs, tasks) over their mark → one line in the
-     gate summary; nothing stops. With a `size_exception` recorded, do not ask again.
+     plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>` and put its size
+     line in the gate summary. It never blocks. If the size suggests a split that nobody has
+     raised yet (§8.4), add it to the gate as an option with your recommendation; once the
+     human has decided (`state.yaml > size_decision`), do not raise it again.
      Then update `state.yaml`, and:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask
        for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → continue the stage's agent with them (a fresh one only if it can no longer be reached).
@@ -100,19 +99,17 @@ project docs, never code) and stop at its ✋ gate.
 3. QA pass → mark the passed tasks `done`, commit the work-folder changes
    (`docs(<iteration-id>): <batch id> reviewed`) and push. QA fail on some tasks → the passed
    ones are `done`; **continue the same builder** with QA's findings for the failed ones (see
-   Retry escalation), then a fresh QA on those tasks only. A second fail → stop and ask the
-   human.
+   Retry escalation), then a fresh QA on those tasks only.
 4. Respect the per-task gate setting in the workflow (`gate_each_task`).
 5. When no batch is ready but some tasks are not done → report the blocked chain and ask.
 
 ## Helpers
 
 - Before the spec, plan and build stages, you may start `code-scout` (cheap, read-only, can run in the background) to build a short code map, then pass paths — not file contents — in briefs.
-- **Retry escalation:** One retry (`settings.max_retries`). Continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. A second fail goes to the human. Record the new `model`/`effort` and `attempts` in the tasks.
+- **Retry escalation** (`settings.retries: while_improving`): continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). Keep going while each retry clears findings. Stop and ask the human (options + recommendation: amend the task, spec gap, or take over) when a retry clears nothing new, or the same finding fails twice. If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. Record the new `model`/`effort` and `attempts` in the tasks.
 - **Track** (constitution §8.3): set at start (`state.yaml > track`). `lite` → grill one round,
-  BLOCKERs only; tech design SMALL only, no review; the scope limits of §8.4. An agent
-  reporting scope over the limits, or a BIG design in `lite` → ask the human: split, or switch
-  to `full`.
+  BLOCKERs asked; tech design SMALL only, no review. A BIG design in `lite`, or work that
+  turns out bigger than `lite` → ask the human: switch to `full`, or split.
 
 ## Git
 

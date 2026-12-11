@@ -41,13 +41,14 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
      `depends_on_iterations` at the top of `tasks.yaml` and report it — the orchestrator asks the human
      to wait or stack.
 4. Compute `wave` per task: wave 1 = no dependencies; wave n = max(wave of deps) + 1.
-4b. **Batches** (constitution §12.5) — set `batch` (`B-01`, `B-02`… in build order): group tasks of
-   the same wave and app that are `mechanical`, at most 4 tasks and about 3h (S = ½h, M = 1h,
-   L = 2h) per batch. Every `standard` and every `risky` task is its own batch, so it gets its
-   own build and its own qa review. A batch's model and effort are the highest of its tasks.
-4c. **Signals** (constitution §8.4): more than ~8 tasks (`lite`) or ~15 (`full`) → say so in the
-   SUMMARY; never merge or drop work to hit a number. Prefer cohesive tasks (one app shell =
-   one task, not five) because each task costs a build and a review — not to look small.
+4b. **Split well** (constitution §8.4) — one task = one cohesive change with its own runnable
+   `done_when`; trivial steps in the same area together (each task costs a build and a
+   review); nothing a builder cannot hold in one run (about ≤ 2 h); risky parts in their own
+   task; order so each wave unblocks the next.
+4c. **Batches** (constitution §12.5) — set `batch` (`B-01`, `B-02`… in build order): small
+   `mechanical` tasks of the same wave and app may share a batch when they fit one builder run
+   comfortably. Every `standard` and every `risky` task is its own batch. A batch's model and
+   effort are the highest of its tasks.
 5. Architecture check: every tech-design item has a task that builds it. If a task needs an
    architecture change (constitution §13) that the tech design does not have — or the stage was
    skipped — stop and return `STATUS: spec_gap`. Never plan it silently.
@@ -64,4 +65,4 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
 - Every AC and every tech-design item is covered, every task has a runnable `done_when`, no task is bigger than L, and no
   dependency cycle exists.
 - Every task has a `batch`; only `mechanical` tasks share a batch, never across waves or apps; the
-  task count is reported in the SUMMARY.
+  plan follows the split guide.

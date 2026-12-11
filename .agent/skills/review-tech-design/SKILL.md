@@ -41,18 +41,18 @@ Definitions of BIG and SMALL: constitution §13.
 
 Detail files (`details/*.md`) linked from the design are part of it: review them too.
 
-## Rounds (max 2 — constitution §8.5)
+## Rounds (constitution §8.5 — no fixed number)
 
 1. Go through the checklist **once**. Findings go under `## Tech design review` → `### Round 1`,
-   id `T-1.<n>`, level (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation —
-   3–4 lines each. Missing detail the build needs → MAJOR; length alone is never a finding.
-2. Return **every** BLOCKER and MAJOR in this one round (up to 8). MINORs are not asked: list
-   them as `MINORS:` with the recommended answer each.
+   id `T-1.<n>`, level (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation.
+   Missing detail the build needs → MAJOR; length alone is never a finding.
+2. Return **every** BLOCKER and MAJOR in this one round, grouped, each with a recommendation.
+   MINORs are not asked: list them as `MINORS:` with the recommended answer each.
 3. Answers (you are continued with them — context kept): record each verbatim, apply it to
    `tech-design.md`, bump its version, note `applied in vN`.
-4. Round 2 only if an answer raised something new: re-check only the changed sections.
-5. After round 2: stop. Anything still open goes to the gate as a choice for the human (known
-   risk in the design's `## Known risks`, or one more round).
+4. Next round only if an answer raised something new: re-check only the changed sections.
+5. Report per round: findings opened / closed. Stop when no BLOCKER/MAJOR is open; if not
+   converging, say so — the orchestrator asks the human.
 
 ## Done when
 

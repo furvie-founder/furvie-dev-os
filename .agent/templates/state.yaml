@@ -8,7 +8,7 @@ workflow: feature               # file in $KIT/workflows/
 research: false                 # true when started with --research
 source: human                   # human | roadmap (started with /run next; intake gate may auto-pass)
 track: full                     # lite | full — chosen by the human at start (constitution §8.3)
-size_exception: null            # human's reason, if they kept an iteration over the scope limits (§8.4)
+size_decision: null             # the human's choice when a split was offered: split (rows) or keep whole + why (§8.4)
 status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
 stage: intake                   # current stage id from the workflow
 created: <date>
@@ -20,7 +20,7 @@ stages:                         # one entry per stage, filled as you go
     model: sonnet
     effort: medium
     agent_runs: 0
-    rounds: 0                   # question / grill / review rounds (max settings.max_rounds)
+    rounds: 0                   # question / grill / review rounds; findings opened/closed per round in the log
     outputs: []
     gate:
       required: true

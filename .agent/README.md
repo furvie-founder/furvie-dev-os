@@ -88,8 +88,8 @@ IS → C → SO, and R → SO + C (constitution §14).
 | (runs everything) | orchestrator = main session | run (`/run …`) | state.yaml, roadmap.md status | Opus (`standard`) · Sonnet (`economy`) — pick it with `/model` |
 | (helper, read-only) | code-scout | — | — (replies with a short code map) | Haiku · low |
 
-A qa fail gets one retry: the same builder continues with qa's full findings, one step stronger
-(effort, then model). A second fail asks you. Full table: constitution §12.4.
+A qa fail goes back to the same builder with qa's full findings, one step stronger each time
+(effort, then model), while each retry clears findings. When it stops improving, it asks you. Full table: constitution §12.4.
 
 ## Saving usage (Pro and other limited plans)
 
@@ -107,16 +107,17 @@ retries (constitution §12.4). Habits that save as much:
 What the kit does for you (constitution §8.3–8.6):
 - **Track** `lite` | `full`, chosen at start: lite has one grill round (BLOCKERs only) and no
   tech-design review.
-- **Scope, not length:** an iteration is one usable outcome with at most 2 / 4 capabilities
-  (lite / full). Apps, ACs and tasks are counted only as signals. Documents have no line limit — every detail and case the work
-  needs stays. AC and task counts are only shown as signals.
-- **Checked at intake, for every input:** typed, a file, or a roadmap row — too much scope →
-  the first question is a split proposal (first slice now, the rest as roadmap rows), or keep
-  it whole with a reason. `scripts/check-size.py` checks again after spec, design and plan.
-- **Small roadmap rows:** one row = one usable outcome, at most 3 things in its title.
-- **Rounds:** every question of a stage in one round (up to 8), at most 2 rounds; MINOR grill
-  findings come as recommendations you accept in one reply at the gate; answers and retries
-  continue the same agent instead of starting a fresh one.
+- **No hard caps:** no limit on document length, ACs, tasks, questions, rounds or retries —
+  every detail and case stays. Size is managed by **splitting well** (constitution §8.4):
+  one usable outcome per iteration, vertical slices, core path first; tasks cohesive, not
+  trivial, risky parts alone.
+- **Judged at intake, for every input:** typed, a file, or a roadmap row. When a split would
+  help, it is the first question (recommended slice, the rest as roadmap rows, or keep whole).
+  `scripts/check-size.py` shows the size next to the usual size at each gate; it never blocks.
+- **Rounds by working smarter:** all of a stage's questions at once with recommendations;
+  follow-ups only for what answers raised, re-checking only what changed; MINOR grill findings
+  accepted in one reply at the gate; answers and retries continue the same agent. A grill that
+  stops converging is flagged to you instead of looping.
 - **Briefs:** builder and qa read `briefs/<id>.md` (made by `scripts/make-brief.py`): the
   task(s), their ACs, the spec hand-off and only the cited tech-design sections — a few KB
   instead of the whole spec, design and `tasks.yaml`.
@@ -225,7 +226,7 @@ dev-os/                           ← start Claude Code here, always
    After the spec is locked you're asked whether it touches architecture; if yes, a tech design
    is written (and reviewed when BIG) and locked before planning.
 5. Build: next ready batch → brief → builder (`build-task`) → qa (`review-task`) → done, or back
-   to the same builder with qa's findings (one retry, one step stronger; then it asks you).
+   to the same builder with qa's findings (one step stronger each time; asks you when it stops improving).
 6. qa (`verify-work`) checks every acceptance criterion and every risk gate → `verification.md`
    → you close it; a pull request is opened.
 7. If the iteration changed apps, data, API or infrastructure, a planned task updates

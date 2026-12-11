@@ -9,8 +9,9 @@ Outputs from `$KIT/templates/`: `capabilities.md`, `intent-specs.md`, `risks.md`
 every iteration (constitution §14).
 
 **Detail** (constitution §8.4): no limit on length, ACs or capabilities — write every AC, case
-and detail the work needs. If writing the spec shows the work holds more than one usable
-outcome and size is not decided yet, return a split proposal with your recommendation. Write
+and detail the work needs. Many ACs alone are no reason to split. Only if writing the spec
+shows clearly separate usable outcomes, each worth an iteration on its own (§8.4), and size is
+not decided yet, return a split proposal with your recommendation. Write
 for a builder: no restating the intake, "none" for a section with nothing to say, each
 decision written once where it applies. Long detail only some tasks need may go in
 `details/<topic>.md`, linked from the IS, so briefs carry only what each builder needs.

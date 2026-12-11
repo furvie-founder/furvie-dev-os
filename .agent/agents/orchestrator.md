@@ -52,8 +52,10 @@ project docs, never code) and stop at its ✋ gate.
    - **Spec gap / blocker** → record it in `state.yaml > open_gaps`, ask the human how to proceed.
    - **Done** → check the stage's required outputs exist. After intake, spec, tech-design and
      plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>` and put its size
-     line in the gate summary. It never blocks. If the size suggests a split that nobody has
-     raised yet (§8.4), add it to the gate as an option with your recommendation; once the
+     line in the gate summary. It never blocks. "Above usual" alone is not a reason to split:
+     only if the work holds clearly separate usable outcomes, each worth an iteration (§8.4),
+     and nobody has raised it yet, add a split to the gate as an option with your
+     recommendation; once the
      human has decided (`state.yaml > size_decision`), do not raise it again.
      Then update `state.yaml`, and:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask

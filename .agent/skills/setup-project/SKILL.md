@@ -49,8 +49,9 @@ skills. Ends at a ✋ gate: nothing is built until the human approves.
 6. Commit the docs to the project's main branch (after approval).
 
 ## Never
-- Write a roadmap row that holds more than one usable outcome — slice it into rows by the
-  split guide (constitution §8.4).
+- Write a roadmap row that holds several usable outcomes each worth an iteration — slice it
+  by the split guide (constitution §8.4); and never a row for a small piece of another
+  feature — it goes in that feature's row.
 - Write app code, install packages or create apps — the setup iteration does that.
 - Invent brand colours, logos, domains or a product code.
 - Overwrite an existing decision without asking.

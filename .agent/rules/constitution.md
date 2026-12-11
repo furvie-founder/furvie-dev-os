@@ -103,8 +103,15 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    length, ACs, tasks, capabilities, questions, rounds or retries. Numbers anywhere in the kit
    are *usual sizes* to help the human judge, never a stop. Every detail and case the work
    needs is written; trimming to look small is forbidden. Size is managed by **splitting well**:
-   **Iteration split** — recommend one when the work holds more than one outcome a user or
-   developer can use on its own, or parts that could ship and be tested apart.
+   **Keep whole is the default.** A medium iteration — one outcome, even with several
+   capabilities, a few apps and a few dozen ACs — stays whole. Every iteration pays a fixed
+   cost (intake, spec, grill, plan, verify, pull request), so splitting too fine wastes as much
+   as an iteration too big, and scatters one feature across many reviews.
+   **Iteration split** — recommend one only when **both** hold:
+   1. the work holds clearly separate outcomes a user or developer can use on their own, and
+   2. each slice would be a worthwhile iteration in its own right — a real feature path, not a
+      single field, toggle, counter, checklist, copy change or one screen state.
+   How to slice:
    - Slice vertically: a thin path through every app it needs (screen + api + data), not one
      layer at a time.
    - First slice = the core path the rest builds on (e.g. email + password before Google).
@@ -112,13 +119,18 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    - Each slice is shippable and testable alone; never split one outcome so neither half works.
    - Do not split when the parts cannot be used or tested apart, or when the split would cost
      more (repeated setup, docs and reviews) than it saves.
+   - **No tiny slices:** a small piece rides along with the slice it belongs to (e.g. the
+     referral-source field goes with registration, page-view counting with the pet page),
+     never its own iteration. Prefer 2–3 substantial slices to many small ones.
+   - **Merge too-small work:** a roadmap row or input that is only a small piece of a
+     neighbouring feature → recommend merging it into that row instead.
    - Always offer "keep it whole" too; the human decides (recorded in
      `state.yaml > size_decision`). The rest becomes `planned` roadmap rows (same feature →
      next PATCH ids, e.g. `0.1.0-sign-in-password`, `0.1.1-sign-in-google`), listed in Out of
      scope with their ids. Roadmap rows change only with the human's yes (§10.3).
    **Task split** — one task = one cohesive change with its own runnable `done_when`.
    - Not too small: each task costs a build and a review, so trivial steps in the same area
-     belong together.
+     belong together — never one task per file or per tiny step.
    - Not too big: a builder must hold it in one run (about ≤ 2 h of work).
    - Risky parts (auth, permissions, migrations on data, payments) go in their own task, so
      they get Opus and their own review.
@@ -165,8 +177,10 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    Opus · high; every gate a human yes.
 9. **Size is judged where an iteration is born.**
    - **Input** (`/run feature`, `/run bugfix`, `/run next`, any `--input` file): intake first
-     lists the separate outcomes asked for and, when a split would help (§8.4), makes it its
-     first question — recommended slice, the rest as roadmap rows, or keep it whole.
+     lists the separate outcomes asked for. Only when both split conditions of §8.4 hold does
+     it make a split its first question (recommended slices, or keep whole); a medium,
+     single-outcome iteration goes ahead whole without asking. Too small → it may recommend
+     merging with a neighbouring row.
    - **Roadmap rows:** written as one usable outcome each, titled by that outcome, with a size
      guess in Notes (`size: lite|full`). Setup is sliced the same way (e.g. monorepo + api,
      app shells, ui + theme).

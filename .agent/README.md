@@ -109,10 +109,12 @@ What the kit does for you (constitution §8.3–8.6):
   tech-design review.
 - **No hard caps:** no limit on document length, ACs, tasks, questions, rounds or retries —
   every detail and case stays. Size is managed by **splitting well** (constitution §8.4):
-  one usable outcome per iteration, vertical slices, core path first; tasks cohesive, not
-  trivial, risky parts alone.
-- **Judged at intake, for every input:** typed, a file, or a roadmap row. When a split would
-  help, it is the first question (recommended slice, the rest as roadmap rows, or keep whole).
+  keep whole is the default — a medium iteration stays whole. Split only into substantial,
+  separately usable slices (vertical, core path first), never tiny ones; small pieces ride
+  along with their feature, and too-small rows get merged. Tasks: cohesive, not trivial,
+  risky parts alone.
+- **Judged at intake, for every input:** typed, a file, or a roadmap row. Only when a split
+  clearly helps is it the first question (recommended slice, the rest as roadmap rows, or keep whole).
   `scripts/check-size.py` shows the size next to the usual size at each gate; it never blocks.
 - **Rounds by working smarter:** all of a stage's questions at once with recommendations;
   follow-ups only for what answers raised, re-checking only what changed; MINOR grill findings

@@ -12,7 +12,9 @@ sheet: <feature-sheet rows> · decide in grill: <open choices>` — any part may
 `(_mobile)` = both versions.
 
 **Row size** (constitution §8.4, §8.9): one row = one outcome usable on its own, titled by that
-outcome. Several outcomes → several rows, sliced vertically, core path first: the same feature
-takes the next PATCH ids (`0.1.0-sign-in-password`, `0.1.1-sign-in-google`).
+outcome. A medium feature stays one row. Several outcomes, each worth an iteration → several
+rows, sliced vertically, core path first: the same feature takes the next PATCH ids
+(`0.1.0-sign-in-password`, `0.1.1-sign-in-google`). No row for a small piece (a field, a
+counter, a checklist): it goes in the row of the feature it belongs to.
 
 Status: planned · in progress · waiting on human · blocked · done · cancelled

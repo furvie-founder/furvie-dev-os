@@ -56,8 +56,10 @@ Detail files (`details/*.md`) linked from the spec are part of it: grill them to
 
 `lite` track (`state.yaml > track`): ask BLOCKERs only; MAJORs and MINORs are still found and
 returned (`MAJORS:` / `MINORS:` with a recommended answer each) for the gate — nothing found is
-dropped. Also judge scope (§8.4): more than one usable outcome → a finding with a split
-proposal and "keep whole". A missing case or missing detail is always a finding; length never is.
+dropped. Also judge size (§8.4) both ways: clearly separate usable outcomes, each worth its own
+iteration → a finding with a split proposal and "keep whole"; a split already made that left a
+slice too small to be worth an iteration → a finding recommending a merge. A medium,
+single-outcome spec is never a size finding. A missing case or missing detail is always a finding; length never is.
 
 1. Round 1: create `grill-log.md` from `$KIT/templates/grill-log.md`. Go through the whole
    checklist **once**. Write findings under `## Spec review` → `### Round 1` — id `G-1.<n>`,

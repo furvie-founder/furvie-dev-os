@@ -15,12 +15,16 @@ human language. Output from `$KIT/templates/intake.md`.
    `docs/product/overview.md`. For an upgrade or bugfix, read the earlier iteration's
    `iteration.md` (or `bugfix-spec.md`).
 1b. **Size first** (constitution §8.4, §8.9) — for every input, typed or roadmap-built: list the
-   separate outcomes it asks for. When a split would help (more than one outcome a user or
-   developer can use on its own, or parts that could ship and be tested apart), make it your
-   **first** question, before writing anything else: the recommended first slice (the core
+   separate outcomes it asks for. **Keep whole is the default** — a medium iteration with one
+   outcome goes ahead without asking. Only when the work holds clearly separate usable
+   outcomes **and** each slice would be a worthwhile iteration on its own (not a single field,
+   toggle, counter, checklist or copy change), make a split your **first** question, before
+   writing anything else: the recommended first slice (the core
    path the rest builds on) and why, the rest as roadmap rows (ids, titles, size), and "keep
-   it whole". Follow the split guide in §8.4 — vertical slices, never a half that cannot
-   work alone, no split that costs more than it saves. Continue with what the human picks;
+   it whole". Follow the split guide in §8.4 — vertical slices, no tiny slices (small pieces
+   ride along with their slice), prefer 2–3 substantial slices, never a half that cannot work
+   alone, no split that costs more than it saves. If the input is only a small piece of a
+   neighbouring roadmap row, recommend merging it into that row instead. Continue with what the human picks;
    split-off parts go under "Out of scope" with their row ids. Never shorten or drop detail
    to make it look small.
 2. **Format.** Put every piece of the input under the template's headings. Something that fits two

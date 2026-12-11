@@ -43,7 +43,7 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
 4. Compute `wave` per task: wave 1 = no dependencies; wave n = max(wave of deps) + 1.
 4b. **Split well** (constitution §8.4) — one task = one cohesive change with its own runnable
    `done_when`; trivial steps in the same area together (each task costs a build and a
-   review); nothing a builder cannot hold in one run (about ≤ 2 h); risky parts in their own
+   review — never one task per file or per tiny step); nothing a builder cannot hold in one run (about ≤ 2 h); risky parts in their own
    task; order so each wave unblocks the next.
 4c. **Batches** (constitution §12.5) — set `batch` (`B-01`, `B-02`… in build order): small
    `mechanical` tasks of the same wave and app may share a batch when they fit one builder run

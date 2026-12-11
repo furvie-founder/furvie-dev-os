@@ -46,7 +46,8 @@ project already records.
    silently.
 3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
 3b. **Size** (constitution §8.4, §8.9) — read the row (and the sheet rows and Stitch screens its
-   Notes name). If it plainly holds more than one usable outcome, propose the split before
+   Notes name). If it plainly holds separate usable outcomes, each worth an iteration on its own
+   (§8.4 — keep whole is the default, no tiny slices), propose the split before
    starting (recommended first slice, the rest as rows, or keep whole) and ask; on a split,
    rewrite the row into those rows in `roadmap.md` (commit on the project repo's `main`, after
    the human's yes) and start the first one. Not plain → start; intake judges it (step 1b).
@@ -82,8 +83,8 @@ project already records.
    - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
    - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
    - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
-   **Size** first (constitution §8.4, §8.9): if the input plainly holds more than one usable
-   outcome, propose a split into roadmap rows (next PATCH ids of this feature) or keep whole,
+   **Size** first (constitution §8.4, §8.9): keep whole is the default. Only if the input
+   plainly holds separate usable outcomes, each worth an iteration on its own, propose a split into roadmap rows (next PATCH ids of this feature) or keep whole,
    and ask. Not plain → start; intake judges it (step 1b of `write-intake`).
    A roadmap row already planned for this feature keeps its number. Confirm the id, title and
    **track** with the human in one line before creating anything: "<id> — <title>. Lite or

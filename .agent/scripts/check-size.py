@@ -102,8 +102,9 @@ def main():
     if decided:
         print("\nsize decided by the human: " + decided.group(1).strip())
     elif above:
-        print("\nabove usual: %s — if this holds more than one usable outcome, offer a split "
-              "(constitution §8.4) or keep whole; the human decides." % ", ".join(above))
+        print("\nabove usual: %s — normal for a medium iteration; keep whole is the default. "
+              "Offer a split only if it holds clearly separate usable outcomes, each worth an "
+              "iteration on its own (constitution §8.4)." % ", ".join(above))
     else:
         print("\nusual size")
     return 0

@@ -126,6 +126,9 @@ What the kit does for you (constitution §8.3–8.6):
 - **Short reports, minimal code:** agents report to the orchestrator in ~15 terse lines (your
   files and summaries stay plain English); builders write no speculative code, but never skip
   an AC case, error path or test.
+- **Plans are checked by script:** `scripts/check-plan.py` checks every plan before you see
+  it — every AC proved by a task, every design section cited, no missing or circular
+  dependency, waves and batches sound. Problems go back to the planner first.
 - **Batches:** small `mechanical` tasks (config, docs, copy) of the same wave and app are built
   in one run and reviewed in one run (still one commit per task). `standard` and `risky` tasks
   keep their own build and their own review.

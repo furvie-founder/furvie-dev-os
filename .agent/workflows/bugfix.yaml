@@ -83,6 +83,7 @@ stages:
     outputs: [tasks.yaml]
     on_cross_work_dependency: ask_wait_or_stack
     on_unplanned_architecture_change: spec_gap
+    check: check-plan              # python3 -I $KIT/scripts/check-plan.py — PROBLEM → back to the planner before the gate
     gate:
       ask: "Fix plan ready. Approve to start?"
 

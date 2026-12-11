@@ -66,6 +66,9 @@ project docs, never code) and stop at its ✋ gate.
        intake files too; a change there re-runs intake first.
        The spec stage has no gate of its own: the human reviews the spec once, grilled, at the
        grill-spec gate.
+       **Plan:** before its gate, run `python3 -I $KIT/scripts/check-plan.py <iteration
+       folder>`. `PROBLEM` lines → continue the planner with them until clean, then the gate.
+       Put the check's summary (and any `HUMAN` lines first) in the gate summary.
        On approval, commit the stage's work-folder files and `state.yaml` on the work branch
        (`docs(<iteration-id>): <stage> approved`) and push the branch.
      - no gate → move to the next stage.

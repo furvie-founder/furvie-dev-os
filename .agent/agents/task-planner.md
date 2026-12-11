@@ -31,6 +31,7 @@ STATUS: done
 WROTE: docs/iterations/<version-id>/tasks.yaml
 SUMMARY: <n tasks, n batches, n waves, longest dependency chain, any task needing human input>
 COVERAGE: every acceptance criterion id → task ids
+CHECK: python3 -I $KIT/scripts/check-plan.py <iteration folder> → <exit code, PROBLEM lines fixed>
 ```
 
 or `STATUS: spec_gap` if the spec cannot be planned without an answer, or if planning needs an

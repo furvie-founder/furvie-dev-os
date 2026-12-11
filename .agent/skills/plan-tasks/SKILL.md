@@ -60,6 +60,9 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    `infrastructure.md`).
 8. Add a final task "end-to-end check of all ACs" that QA verify will rely on.
 
+9. Run `python3 -I $KIT/scripts/check-plan.py <iteration folder>` and fix every `PROBLEM`
+   line before returning.
+
 ## Done when
 
 - Every AC and every tech-design item is covered, every task has a runnable `done_when`, no task is bigger than L, and no

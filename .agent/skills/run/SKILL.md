@@ -45,6 +45,12 @@ project already records.
    resume it (`/run resume`), or start the next one anyway (stacked on it). Never start two
    silently.
 3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
+3b. **Size check** (constitution §8.9) — before anything else, read the row (and the sheet rows
+   and Stitch screens its Notes name) and count the separate things it asks for. More than 3
+   things in the Title, more than 2 apps, more than ~4 capabilities, or likely more than 25 ACs
+   → do not start it. Propose a split: the rows (ids, titles, Notes, size) with the first slice
+   recommended to start now, and ask. On yes, rewrite the row into those rows in `roadmap.md`
+   (commit on `main` of the project repo, after the human's yes) and start the first one.
    Confirm in one line, with the track (constitution §8.3) and your recommendation:
    "Next: <version id> — <title>. Start as lite or full? (recommended: <x> — <reason>)" and
    wait for the answer.
@@ -80,6 +86,9 @@ project already records.
    - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
    - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
    - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
+   **Size check** first (constitution §8.9): input that asks for more than ~4 capabilities, more
+   than 2 apps or likely more than 25 ACs → propose a split into roadmap rows (next PATCH ids of
+   this feature) and start only the first slice, on the human's yes.
    A roadmap row already planned for this feature keeps its number. Confirm the id, title and
    **track** with the human in one line before creating anything: "<id> — <title>. Lite or
    full? (recommended: <x> — <reason>)" (constitution §8.3: `lite` = no tables, auth, payments

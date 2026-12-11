@@ -107,8 +107,11 @@ retries (constitution §12.4). Habits that save as much:
 What the kit does for you (constitution §8.3–8.6):
 - **Track** `lite` | `full`, chosen at start: lite has one grill round (BLOCKERs only) and no
   tech-design review.
-- **Size caps:** ACs 10 / 25, tasks 8 / 15, tech design 120 / 350 lines (lite / full). Over the
-  cap, the agent proposes a split instead of writing more.
+- **Size caps:** capabilities 2 / 4, ACs 10 / 25, tasks 8 / 15, intent specs 150 / 400 lines,
+  tech design 120 / 350 lines (lite / full). `scripts/check-size.py` checks them after intake,
+  spec, tech design and plan; over the cap, you choose: split, or accept with a reason.
+- **Small roadmap rows:** one row = one usable outcome, at most 3 things in its title and 2
+  apps. `/run next` checks the row before starting and proposes a split first.
 - **Rounds:** every question of a stage in one round (up to 8), at most 2 rounds; MINOR grill
   findings come as recommendations you accept in one reply at the gate; answers and retries
   continue the same agent instead of starting a fresh one.

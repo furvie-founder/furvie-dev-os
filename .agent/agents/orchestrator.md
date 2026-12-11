@@ -50,7 +50,11 @@ project docs, never code) and stop at its ✋ gate.
      at the gate with their recommendations: "accept all recommended, or name the ones to
      change".
    - **Spec gap / blocker** → record it in `state.yaml > open_gaps`, ask the human how to proceed.
-   - **Done** → check the stage's required outputs exist, update `state.yaml`, then:
+   - **Done** → check the stage's required outputs exist. After intake, spec, tech-design and
+     plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>`: exit 1 → the stage
+     does not pass; show the output and ask: split (recommended — propose the first slice and
+     the new roadmap rows), or accept the size with a reason (`state.yaml > size_exception`).
+     Then update `state.yaml`, and:
      - stage has a gate → show the human a short summary (5–8 lines) and the files to review, ask
        for approval. Intake gate (feature): `intake.md`, `iteration.md`, `strategic-outcome.md`. Record the exact answer. Changes requested → continue the stage's agent with them (a fresh one only if it can no longer be reached).
        **Roadmap intake** (`source: roadmap`, intake returned no questions): pass the intake

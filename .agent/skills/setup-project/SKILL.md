@@ -38,7 +38,7 @@ skills. Ends at a ✋ gate: nothing is built until the human approves.
 | `docs/product/overview.md` | product, users, main jobs, never-do list |
 | `docs/architecture/overview.md` | apps, stack, how they connect (diagram), domains |
 | `docs/product/theme.md` (from `$KIT/templates/theme.md`, frontend only) | source and ref, colour roles with hex + contrast, fonts, type scale, radius, shadows, motion, do's and don'ts; `design-preview.html` + screenshots at 390/1280 px |
-| `docs/product/roadmap.md` | a row for the iteration that builds it: "Iteration 0 — set up" or "Add <app>" |
+| `docs/product/roadmap.md` | the rows for the iterations that build it, sliced by constitution §8.9 — e.g. `0.0.0` monorepo + api + local database, `0.0.1` app shells, `0.0.2` ui package + theme; "Add <app>" likewise. Every row gets `size: lite\|full` in Notes. Feature rows you add follow the same rule. |
 
 ## Steps
 1. Detect the mode; read what already exists.
@@ -49,6 +49,8 @@ skills. Ends at a ✋ gate: nothing is built until the human approves.
 6. Commit the docs to the project's main branch (after approval).
 
 ## Never
+- Write a roadmap row bigger than constitution §8.9 (more than 3 things in its title, more than
+  2 apps, or more than ~4 capabilities) — split it into rows instead.
 - Write app code, install packages or create apps — the setup iteration does that.
 - Invent brand colours, logos, domains or a product code.
 - Overwrite an existing decision without asking.

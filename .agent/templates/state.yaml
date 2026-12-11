@@ -8,6 +8,7 @@ workflow: feature               # file in $KIT/workflows/
 research: false                 # true when started with --research
 source: human                   # human | roadmap (started with /run next; intake gate may auto-pass)
 track: full                     # lite | full — chosen by the human at start (constitution §8.3)
+size_exception: null            # human's reason, if they accepted an iteration over the caps (§8.4)
 status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
 stage: intake                   # current stage id from the workflow
 created: <date>

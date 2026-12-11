@@ -103,7 +103,9 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    split (options + recommendation), it does not write past the cap.
    | | `lite` | `full` |
    | --- | --- | --- |
+   | capabilities | 2 | 4 |
    | acceptance criteria (whole iteration) | 10 | 25 |
+   | `intent-specs.md` | 150 lines | 400 lines |
    | tasks | 8 | 15 |
    | `tech-design.md` | 120 lines | 350 lines |
    | one task's `done_when` | 2 lines | 3 lines |
@@ -116,6 +118,14 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    linked from the spec or design section it belongs to and grilled/reviewed with it. Tasks
    cite them in `design_refs` (`details/env.md`), so only the builders that need one get it.
    Never cut needed detail to meet a cap; never use a detail file to hide scope.
+   **Checked by a script, not by judgement:** the orchestrator runs
+   `python3 -I $KIT/scripts/check-size.py <iteration folder>` after intake, spec, tech design
+   and plan. Exit 1 (over a cap) → the stage does not pass; the human chooses: split (below), or
+   accept the size for this iteration with a reason recorded in `state.yaml > size_exception`.
+   **Split:** the iteration keeps the first slice that delivers something usable on its own;
+   the rest becomes new `planned` roadmap rows (same feature → next PATCH ids, e.g.
+   `0.1.0-sign-in-google`, `0.1.1-sign-in-magic-link`), each listed in this iteration's
+   Out of scope with its new id. Roadmap rows change only with the human's yes (§10.3).
 5. **Rounds** — question rounds are the most expensive thing in the kit.
    - Ask every question a stage has in **one** round (up to 8, most important first). A second
      round only for follow-ups the answers raised. After 2 rounds, anything still open goes to
@@ -144,6 +154,14 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
 8. **What never gets cut:** every `done_when` run by the builder and re-run by a fresh qa; qa
    and griller independent of the author; every AC checked in verify; risky tasks alone on
    Opus · high; every gate a human yes.
+9. **Roadmap rows are slices.** Size is decided where an iteration is born, the roadmap row:
+   - one row = one outcome a user or developer can use on its own, about 1–4 capabilities;
+   - the Title names at most 3 things; more → it is several rows;
+   - one row touches at most 2 apps (setup included: monorepo + api, app shells, ui + theme are
+     separate rows);
+   - each row carries a size guess in Notes: `size: lite` or `size: full`.
+   `/run next` and `/run feature` check the row or input against this before creating anything,
+   and propose a split first when it fails.
 
 ## 9. Honesty
 

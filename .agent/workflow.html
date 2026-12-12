@@ -122,8 +122,8 @@
       </div></div>
     <div class="group"><span>Size</span>
       <div class="seg" id="size">
-        <button data-v="BIG" aria-pressed="true">BIG</button>
-        <button data-v="SMALL" aria-pressed="false">SMALL</button>
+        <button data-v="BIG" aria-pressed="true">BIG + risky</button>
+        <button data-v="SMALL" aria-pressed="false">SMALL or plain</button>
       </div></div>
   </div>
 
@@ -144,6 +144,7 @@
   </div>
 
   <h2>BIG or SMALL? Try it</h2>
+  <p class="lead">A BIG design gets a strict review only when it is also risky. SMALL items go straight to your approval.</p>
   <div class="quiz" id="quiz"></div>
 
   <h2>Commands</h2>
@@ -152,6 +153,7 @@
     <tr><td><code>/run setup --project furvie-id</code></td><td>Once per project: asks about the product, apps, stack and theme; writes project.yaml, README, overviews and theme.md (+ preview). Also fills gaps in an existing project.</td></tr>
     <tr><td><code>… --add-app</code></td><td>Adds another app (frontend, backend or package) to the project.</td></tr>
     <tr><td><code>/run next --project furvie-id</code></td><td>Starts the next planned roadmap row. Builds the input from the roadmap, the feature sheet and the overview, adds its Stitch screens, and skips the intake approval when nothing is unclear — you first see the spec.</td></tr>
+    <tr><td><code>… --batch 2</code></td><td>Takes the next two related, small roadmap rows as one iteration: one spec, one plan, one build. Each row keeps its own outcome and status.</td></tr>
     <tr><td><code>/run feature "Owner login" --project furvie-id</code> + your text</td><td>Starts a new feature (next feature number). Your text becomes <code>input.md</code>. Without <code>--project</code> it asks which project.</td></tr>
     <tr><td><code>… --input my-input.md</code></td><td>Input from a file (e.g. the filled input template).</td></tr>
     <tr><td><code>… --upgrades FID-0.1.0-owner-login</code></td><td>Upgrade of a feature → next PATCH (FID-0.1.1-owner-login).</td></tr>
@@ -162,6 +164,7 @@
     <tr><td><code>/run resume FID-0.1.0-owner-login</code></td><td>Continues where you left off, any day, any machine.</td></tr>
     <tr><td><code>/run list</code></td><td>Lists available workflows.</td></tr>
     <tr><td><code>model_profile: economy</code> (project.yaml)</td><td>For Pro and other limited plans: Sonnet for the main session and planning stages, Opus only for risky build tasks. Also: <code>/clear</code> after each iteration, <code>/compact</code> in long ones.</td></tr>
+    <tr><td><code>python3 -I .agent/scripts/code-scout.py show</code></td><td>Code Scout index: project → app → feature → files. Agents read it instead of searching; rebuilt by script after each batch (no model tokens).</td></tr>
     <tr><td><code>pause</code></td><td>Stops safely; nothing is lost.</td></tr>
   </table>
 
@@ -173,6 +176,12 @@
       <li><b>Spec gap:</b> during build Claude found something the spec or tech design does not cover. You choose: amend now, or leave it for a later iteration.</li>
       <li>Locked means locked: changes after approval are listed under “Changes after approval” in that file.</li>
       <li>Claude never deploys, merges or pushes to <code>main</code> without asking.</li>
+      <li><b>Very small decisions</b> (a label, a file name, an obvious default that is easy to undo) are taken by Claude, written to <code>.agent/decisions.md</code> and listed at the next ✋ so you can counter them.</li>
+      <li>Every answer you give is logged as accepted or countered; the lessons are read at the start of every run, so Claude asks less of what you always decide the same way.</li>
+      <li>Questions come in one round. Only what is still open or contradictory gets another round, and only on that point.</li>
+      <li>No hard caps on length, criteria, tasks or rounds. Iterations are kept whole when they are medium; only clearly separate slices are split.</li>
+      <li>Reviews block only on must-fix problems; nice-to-haves go to <code>deferred.md</code> for later.</li>
+      <li>One iteration per session: start a fresh session (<code>/clear</code>) when an iteration closes.</li>
       <li>Everything is written to <code>docs/iterations/&lt;id&gt;/</code>, and the roadmap shows every iteration’s status.</li>
     </ul>
   </div>
@@ -217,7 +226,7 @@ const S = {
     you: null,
     sample: "**Size:** BIG — new table and new endpoint\n\n## Data\n| sessions | user_id | uuid | not null | — | BIG | AC-01 |\n\n## API\n| POST | /auth/sign-in | public | email, password | 200 session | 401, 423 | BIG | AC-01, AC-02 |" },
   rtd: { name: "Review tech design", who: "spec-griller", skill: "review-tech-design", model: "Opus · high", file: "grill-log.md", gate: false, arch: true, bigOnly: true,
-    does: "Strict review of the BIG design against the locked spec: everything traces to a criterion, nothing needed is missing, data, API and auth risks found.",
+    does: "Only when the design is BIG and risky (auth, money, personal data, a migration on rows with data, a new public endpoint). Strict review against the locked spec: everything traces to a criterion, nothing needed is missing, data, API and auth risks found.",
     you: "Answer the review questions.",
     sample: "## Tech design review\n### Round 1\n| T-1.1 | BLOCKER | POST /auth/sign-in has no rate limit | a) 10/min per IP  b) 5/min (rec: a) |" },
   tda: { name: "Approve tech design", who: "you", skill: "—", model: "—", file: "tech-design.md", gate: true, arch: true, lock: "tech design",
@@ -226,19 +235,19 @@ const S = {
     sample: "**Version:** v2 · **Status:** LOCKED (2026-12-06)" },
   plan: { name: "Plan", who: "task-planner", skill: "plan-tasks", model: "Sonnet · high", file: "tasks.yaml", gate: true,
     does: "Splits the work into small tasks (max ~2 h). Each names the ACs it proves, its coding skill, a done-when check, and its risk → model + effort (mechanical Haiku, standard Sonnet, risky Opus).",
-    you: "Check every criterion and risk gate is covered and no task needs something only you can give (an account, a key, a purchase). Approve to start building.",
+    you: "The plan check script has already proved every criterion is covered, deps and waves are sound and batches hold only mechanical tasks. Check the risks and that no task needs something only you can give (an account, a key, a purchase). Approve to start building.",
     sample: "- id: T-01\n  title: Create sessions table migration\n  app: api\n  skill: typeorm-add-entity\n  proves: [AC-01]\n  risk: risky   # migration\n  model: opus\n  effort: high\n- id: T-02\n  title: Sign-in form copy\n  skill: none\n  risk: mechanical\n  model: haiku" },
   bplan: { name: "Plan", who: "task-planner", skill: "plan-tasks", model: "Sonnet · high", file: "tasks.yaml", gate: true,
     does: "Small tasks with model + effort each. The first one reproduces the bug as a failing test; the last re-runs the repro and every “must keep working” check.",
     you: "Check the tasks, then approve to start the fix.",
     sample: "- id: T-01\n  title: Failing test — QR prints below 3 cm\n- id: T-02\n  title: Set QR minimum size\n- id: T-03\n  title: Re-run repro + unchanged checks" },
   build: { name: "Build", who: "builder → qa", skill: "build-task → review-task", model: "per batch (Haiku / Sonnet / Opus)", file: "briefs/B-01.md · task-reviews/B-01.md …", gate: false,
-    does: "For each batch (small mechanical tasks of one wave and app; every standard or risky task alone): a brief is made with only the tasks, their ACs, the spec hand-off and the cited tech-design sections. The builder works from it with the coding skill and its guidelines (one commit per task, pushed to the branch); a fresh qa reviews the batch against the same rules and re-runs each check, on the builder's model (at least Sonnet). A fail goes back to the same builder with qa's findings, one step stronger each time; when it stops improving, it asks you.",
+    does: "For each batch (small mechanical tasks of one wave and app; every standard or risky task alone): a brief is made with only the tasks, their ACs, the spec hand-off, the cited tech-design sections, your decision lessons and the Code Scout slice (exact files and the pattern to copy). The builder works from it with the coding skill and its guidelines (one commit per task, pushed to the branch); a fresh qa reviews the batch against the same rules and re-runs each check, on the builder's model (at least Sonnet). A fail goes back to the same builder with qa's findings, one step stronger each time; when it stops improving, it asks you. Qa blocks only on must-fix; the rest goes to deferred.md. The Code Scout index is rebuilt by script after each batch.",
     you: null,
     sample: "# Task review — T-02: Sign-in endpoint\n**Result:** PASS\n| Done-when | pnpm test auth | pass |\n| Tech design | matches POST /auth/sign-in | pass |" },
   verify: { name: "Verify", who: "qa", skill: "verify-work", model: "Sonnet · medium", file: "verification.md", gate: true,
-    does: "Checks every acceptance criterion and every risk-gate criterion on the running system, runs all tests, lint and typecheck, and checks the architecture docs were updated.",
-    you: "Read the pass/fail tables. Approve to close: a pull request is opened. Then you are asked whether to merge into main.",
+    does: "Checks every acceptance criterion and every risk-gate criterion on the running system, runs the full test suite once, lint and typecheck, checks the architecture docs were updated, and reports per roadmap row and how many items wait in deferred.md.",
+    you: "Read the pass/fail tables. Approve to close: a pull request is opened. Then you are asked whether to merge into main. Start a fresh session for the next iteration.",
     sample: "**Result:** PASS\n| AC-01 | IS-001 | pass | e2e sign-in |\n| AC-02 | IS-001 | pass | API lockout test |\n\n## Risk gates\n| R-001 | lockout covered by a passing test | ✓ |" },
 };
 
@@ -288,10 +297,10 @@ function renderCard() {
   const id = state.sel, s = S[id], skipped = isSkipped(id);
   let why = "";
   if (skipped && s.arch) why = `<p class="sub">Skipped: you answered “no” to “Does this touch architecture?” (UI-only work). Recorded in <code>state.yaml</code>.</p>`;
-  else if (skipped && s.bigOnly) why = `<p class="sub">Skipped: the design is SMALL, so it goes straight to your approval.</p>`;
+  else if (skipped && s.bigOnly) why = `<p class="sub">Skipped: the design is SMALL, or BIG but not risky, so it goes straight to your approval.</p>`;
   const you = s.you
     ? `<div class="you"><b>You:</b> ${s.you}</div>`
-    : `<div class="you none"><b>You:</b> nothing — unless a task fails twice or a spec gap comes up.</div>`;
+    : `<div class="you none"><b>You:</b> nothing — unless a fix stops improving after a review, or a spec gap comes up.</div>`;
   document.getElementById("card").innerHTML = `
     <h3>${s.name}${s.gate ? " ✋" : ""}</h3>
     <div class="sub">${s.lock ? "Approval locks the " + s.lock + "." : s.gate ? "Stops for your approval." : "Runs without stopping."}</div>

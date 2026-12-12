@@ -133,9 +133,10 @@ project already records.
    `<name>.crop.png` (Python Pillow: crop by the percent box). Never re-open pictures yourself.
 6. Git, inside the project root (`git -C projects/<name> …`): if the repo has no commits or no
    `main` branch yet, stop and ask the human to approve an initial commit on `main` (and a push,
-   if a remote exists). Then make sure the working tree is clean (else ask), update `main`,
-   create the branch `<workflow>/<version-id>`, record it in `state.yaml > git`, commit the new
-   iteration folder.
+   if a remote exists). Then record the branch `<workflow>/<version-id>` in `state.yaml > git`
+   and run `python3 -I $KIT/scripts/devos.py start <version-id>`: it checks the tree is clean,
+   branches from an up-to-date base, commits the iteration folder and pushes. A `REFUSED` line
+   → ask the human about exactly that.
 7. In `docs/product/roadmap.md`, add the row (or update its planned row): version id, feature,
    title, workflow, status `in progress`, stage.
 8. Enter the Orchestrator loop.

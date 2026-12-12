@@ -39,11 +39,13 @@ order, one commit per task. Load the coding rules (step 1) once for the whole ba
 5. **Check** — run `done_when`. Also run the project's lint and typecheck for the touched app if
    `project.yaml > commands` defines them. Fix failures that are inside this task's scope.
 6. **Update the task** — in `tasks.yaml`: `status: in_review`, `attempts` + 1.
-7. **Commit and push** — one commit on the iteration's branch with this task's code and the
-   `tasks.yaml` change: `T-01: <title>` (the task id, e.g. `T-01`) with the iteration id in the body.
-   A retry after a QA fail is a new commit `T-01: fix review findings` — never amend. Put the
-   commit hash in the task's `commit` field (the last one, on a retry). Then push the branch.
-   Never push to `main`, never force-push, never merge.
+7. **Commit and push** — one command does it:
+   `python3 -I .agent/scripts/devos.py commit-task <version-id> T-01 "<title>" <files you changed>`
+   (add `--fix` for a retry after a QA fail → `T-01: fix review findings`; never amend). It
+   commits those files plus `tasks.yaml` on the work branch with the iteration id in the body,
+   never stages env files, pushes the branch and writes the hash into the task's `commit` field.
+   A `REFUSED` line → report it, don't work around it. Never push to `main`, never force-push,
+   never merge.
 8. **Report** — the Builder output contract.
 
 ## Migrations

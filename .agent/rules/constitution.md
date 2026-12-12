@@ -89,7 +89,10 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
 ## 8. Cost and load
 
 1. Keep token use low: load only the files a stage needs, prefer reading a section over a whole
-   file, never re-read what is already in context.
+   file, never re-read what is already in context. Every turn re-sends the whole conversation, so
+   **one iteration per session**: after close, the next iteration starts in a fresh session
+   (`/run next` or `/run resume`; everything needed is in `state.yaml` and the iteration files),
+   never in the same long chat. The orchestrator ends every close summary by saying so.
 2. Prefer designs that keep server load low (cache, static where possible). Flag any choice that
    adds an always-on process or a paid service.
 3. **Track** — every iteration runs as `lite` or `full` (`state.yaml > track`). The orchestrator

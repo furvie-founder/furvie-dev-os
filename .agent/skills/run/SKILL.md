@@ -90,6 +90,14 @@ project already records.
    **track** with the human in one line before creating anything: "<id> — <title>. Lite or
    full? (recommended: <x> — <reason>)" (constitution §8.3: `lite` = no tables, auth, payments
    or public personal-data endpoints).
+3a. **Pre-flight** — once the human has confirmed, run
+   `python3 -I $KIT/scripts/preflight.py projects/<name>`: Node against `.nvmrc`, the package
+   manager, Docker (only if the project has a compose file), `gh` installed and logged in (only
+   for a GitHub remote; needed to open the pull request at close) and the ports the apps and
+   compose files use. It reads no `.env` file and changes nothing. `FAIL` → stop and tell the
+   human how to fix it. `WARN` → show the lines with their fix; ask only if the warning blocks
+   the work (for example a port the dev servers need), otherwise go on. Never stop a container or
+   process yourself without asking.
 4. Create `docs/iterations/<version-id>/` and copy `$KIT/templates/state.yaml` into it: id,
    version, feature, title, workflow, project, `research`, `track`, first stage, `status: in_progress`,
    today's date, and each stage's `model`/`effort` from the workflow — with
@@ -122,6 +130,10 @@ project already records.
 8. Enter the Orchestrator loop.
 
 ## Resume
+
+A fresh session is the normal way to start every iteration after the first (constitution §8.1):
+all state is in `state.yaml` and the iteration files, so `/run next` and `/run resume` need no
+earlier chat.
 
 1. Find `projects/*/docs/iterations/<version-id>/state.yaml` (the product code makes it unique; if two
    match, ask which). Read it. Print the status line and the last gate result.

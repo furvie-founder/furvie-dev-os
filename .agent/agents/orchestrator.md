@@ -86,7 +86,8 @@ project docs, never code) and stop at its ✋ gate.
    gate. That table is the project's status list.
 7. Close: when the last gate has `on_approve: close` — set `status: done` in `state.yaml`, set the
    roadmap row to `done`, commit and push, open the pull request, print a one-screen summary with
-   its link.
+   its link. End it with: "Next: open a fresh session in `dev-os/` and run
+   `/run next --project <name>` (one iteration per session, constitution §8.1)."
 8. After close, go through the workflow's `after_close` list:
    - `merge_pr` → ask "Merge the pull request into `main`?" Merge only on an explicit yes.
 

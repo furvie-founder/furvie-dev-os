@@ -19,6 +19,7 @@ coding skills below then build it.
 | --- | --- |
 | `rules/coding/typescript-guidelines.md` | every coding task |
 | `rules/coding/nestjs-guidelines.md` | tasks touching a NestJS app |
+| `rules/coding/express-guidelines.md` | tasks touching an Express app (small servers, MCP servers) |
 | `rules/coding/postgres-typeorm-guidelines.md` | tasks touching entities, migrations, seeds or queries |
 | `rules/coding/react-guidelines.md` | tasks touching React code |
 | `rules/coding/nextjs-guidelines.md` | tasks touching a Next.js app |

@@ -28,14 +28,28 @@ Then:
 - Optional: add project rules in `projects/<name>/.agent/rules/`.
 
 ## 4. Open Claude Code
-Start Claude Code in `dev-os/` with **Opus** selected. Restart it after step 2 if it was already open.
+Start Claude Code in `dev-os/`. Restart it after step 2 if it was already open.
+Model: **Opus** for the main session on the standard profile. On Pro or another limited plan set
+`model_profile: economy` in `project.yaml` and select **Sonnet** (Opus is then used only for risky
+build tasks).
 
 ## 5. First run
+Set the project up once, then work down the roadmap:
 ```
-/run feature "<title>" --project <name>
+/run setup --project <name>
+/run next --project <name>              # next roadmap row
+/run next --project <name> --batch 2    # two related small rows as one iteration
 ```
-Other commands: `/run bugfix "<title>" --project <name>`, `/run resume <id>`, `/run status`, `/run list`.
+Work that is not on the roadmap: `/run feature "<title>" --project <name>` or
+`/run bugfix "<title>" --project <name>`. Also: `/run resume <id>`, `/run status`, `/run list`.
 
-You approve the intake, spec, grilled spec, task plan and verification. Tasks are built and
-reviewed without stopping unless one fails twice or hits a spec gap. Merging into `main`
-always asks you.
+## 6. What you approve
+You approve the intake (skipped for a roadmap row when nothing is unclear), the grilled spec,
+the tech design (when the work touches architecture), the task plan (already checked by script)
+and the verification. Tasks are built and reviewed without stopping unless a fix stops improving
+or a spec gap comes up. Very small decisions Claude takes itself are logged in the project's
+`.agent/decisions.md` and listed at the next approval so you can counter them. Merging into
+`main` always asks you.
+
+Start a fresh session (`/clear`) after each iteration closes: one iteration per session keeps
+it fast and cheap. Details: `.agent/README.md` and `.agent/workflow.html`.

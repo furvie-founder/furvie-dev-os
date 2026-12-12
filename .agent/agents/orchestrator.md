@@ -79,8 +79,8 @@ project docs, never code) and stop at its ✋ gate.
        **Plan:** before its gate, run `python3 -I $KIT/scripts/check-plan.py <iteration
        folder>`. `PROBLEM` lines → continue the planner with them until clean, then the gate.
        Put the check's summary (and any `HUMAN` lines first) in the gate summary.
-       On approval, commit the stage's work-folder files and `state.yaml` on the work branch
-       (`docs(<iteration-id>): <stage> approved`) and push the branch.
+       On approval: `devos.py commit-docs <iteration-id> "<stage> approved"` (commits the work
+       folder, roadmap, decisions.md and the index on the work branch, then pushes).
      - no gate → move to the next stage.
 5. Lock: when a gate has `on_approve: lock_spec`, set the spec's header to `Status: LOCKED (<date>)`
    and fill `spec_version` and `spec_locked_at` in `state.yaml`. `lock_tech_design` does the same
@@ -102,8 +102,8 @@ project docs, never code) and stop at its ✋ gate.
    every roadmap row in `state.yaml > rows` to `done`, run `code-scout.py build <project>` and
    commit the project's `.agent/index/` with the iteration, update the lessons in `decisions.md`
    (lean-delivery §5: every countered recommendation becomes or changes a lesson; commit it in
-   the project repo with the iteration), commit and push, open the pull request (its title
-   and body name every row), print a one-screen summary with its link — including the number
+   the project repo with the iteration), `devos.py commit-docs <id> "close"`, then
+   `devos.py pr <id>` (pushes, opens the pull request naming every row, records its url), print a one-screen summary with its link — including the number
    of `deferred.md` items and any "Decided for you" not yet seen. End it with: "Next: open a fresh session in `dev-os/` and run
    `/run next --project <name>` (one iteration per session, constitution §8.1)."
 8. After close, go through the workflow's `after_close` list:
@@ -120,11 +120,10 @@ project docs, never code) and stop at its ✋ gate.
    start the `code-scout` agent (Haiku · low) to fill them. Every brief then includes the
    index slice for its tasks' files. After each batch is reviewed, run `build <project>` again
    (only changed files).
-2. Make the brief (`make-brief.py <iteration> <batch id>`), set the batch's tasks to
+2. Make the brief (`devos.py brief <iteration-id> <batch id>`), set the batch's tasks to
    `building`, start one Builder (`build-task`) with the brief path, then one fresh QA
    (`review-task`) for the whole batch.
-3. QA pass → mark the passed tasks `done`, commit the work-folder changes
-   (`docs(<iteration-id>): <batch id> reviewed`) and push. QA fail on some tasks → the passed
+3. QA pass → mark the passed tasks `done`, then `devos.py commit-docs <iteration-id> "<batch id> reviewed"`. QA fail on some tasks → the passed
    ones are `done`; **continue the same builder** with QA's findings for the failed ones (see
    Retry escalation), then a fresh QA on those tasks only. QA's SHOULD-FIX items are in
    `deferred.md` — never ask about them during build (lean-delivery §7).
@@ -142,6 +141,11 @@ project docs, never code) and stop at its ✋ gate.
 
 ## Git
 
+- **Command helper** `python3 -I $KIT/scripts/devos.py` does the repeated steps in one call,
+  with no model tokens: `where`, `status`, `start`, `commit-task`, `commit-docs`, `check`
+  (check-size + check-plan), `brief`, `pr`. It takes the version id and finds the project and
+  folder itself. It never merges, pushes `main`, force-pushes, deletes branches or stages env
+  files — those stay manual and ask the human. Use it instead of hand-written git commands.
 - Follow constitution §11. If `tasks.yaml > depends_on_iterations` is not empty at the plan gate, ask
   the human: wait for that work to merge, or stack this branch on it. Record the answer.
 - At close: push, open a pull request, show its link, and ask before merging. Never merge

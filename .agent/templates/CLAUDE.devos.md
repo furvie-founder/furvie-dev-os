@@ -18,6 +18,7 @@ Every coding session starts here. Shared kit in `.agent/`, project repos in `pro
 | Project settings | `projects/<name>/.agent/project.yaml` |
 | Project rules | `projects/<name>/.agent/rules/` |
 | How the human decides (log + lessons) | `projects/<name>/.agent/decisions.md` |
+| Git + check helper | `python3 -I .agent/scripts/devos.py status` (also where, start, commit-task, commit-docs, check, brief, pr) |
 | Code index (Code Scout) | `python3 -I .agent/scripts/code-scout.py show` → project → app → feature |
 | Project docs | `projects/<name>/docs/` (start at `docs/README.md`) |
 | Iterations | `projects/<name>/docs/iterations/` |

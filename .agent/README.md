@@ -242,6 +242,7 @@ Plain Python, no model tokens. Run from `dev-os/` with `python3 -I .agent/script
 | `make-brief.py <iteration> <T-xx\|B-xx>` | Writes `briefs/<id>.md`: only what the task or batch needs |
 | `code-scout.py` | Code Scout index: `build`, `show`, `find`, `for-files`, `status`, `set-pattern` |
 | `xlsx-to-md.py` | Converts a feature sheet .xlsx to markdown |
+| `devos.py <command> <version-id>` | Command helper for the repeated steps: `where`, `status`, `start` (work branch), `commit-task`, `commit-docs`, `check`, `brief`, `pr`. Finds the project from the id. Never merges, pushes `main`, force-pushes, deletes branches or stages env files |
 
 ## How a run works
 

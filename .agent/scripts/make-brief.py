@@ -14,7 +14,8 @@ The brief holds, for each task in it:
   - the tech-design.md sections and detail files named in its `design_refs`
     (e.g. "2.1", "5", "details/env.md", "details/env.md#api"),
     or, with no design_refs, the Traceability rows that name its ACs
-plus, once, the constitution sections a builder/reviewer needs (§2, 5, 6, 7, 9, 11).
+plus, once: the project's lessons (decisions.md), the code map (briefs/code-map.md), and the
+constitution and lean-delivery sections a builder/reviewer needs.
 """
 import argparse
 import os
@@ -24,6 +25,7 @@ import sys
 import yaml
 
 BUILD_SECTIONS = ("2", "5", "6", "7", "9", "11")
+LEAN_SECTIONS = ("7", "8", "9")  # lean-delivery: build and qa, short reports + minimal code, never cut
 
 
 def read(path):
@@ -158,6 +160,28 @@ def constitution_parts(kit):
     return keep
 
 
+def lean_parts(kit):
+    text = read(os.path.join(kit, "rules", "lean-delivery.md"))
+    return [b for h, b in sections(text, 2)
+            if re.match(r"^## (%s)\." % "|".join(LEAN_SECTIONS), h)]
+
+
+def lessons(it):
+    """Lessons from the project's .agent/decisions.md (lean-delivery §5)."""
+    root = os.path.abspath(it)
+    for _ in range(4):  # <root>/docs/iterations/<id>
+        root = os.path.dirname(root)
+        text = read(os.path.join(root, ".agent", "decisions.md"))
+        if text:
+            for head, body in sections(text, 2):
+                if "Lessons" in head:
+                    lines = [l for l in body.splitlines()[1:]
+                             if l.strip() and not l.strip().startswith("<!--")]
+                    return "\n".join(lines) + "\n" if lines else ""
+            return ""
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("iteration")
@@ -236,7 +260,18 @@ def main():
                 details.append(d)
         if details:
             parts.append("### Detail files\n\n" + "\n".join(details))
+    les = lessons(it)
+    if les:
+        parts.append("\n---\n\n## Lessons — how the human decides (decisions.md)\n\n" + les)
+    cmap = read(os.path.join(it, "briefs", "code-map.md"))
+    if cmap:
+        parts.append("\n---\n\n## Code map (code-scout) — go straight to these files, copy these patterns\n\n" + cmap)
+    else:
+        warnings.append("no briefs/code-map.md yet — run code-scout before build (lean-delivery §6)")
     parts.append("\n---\n\n## Constitution (build sections)\n\n" + "\n".join(constitution_parts(a.kit)))
+    lp = lean_parts(a.kit)
+    if lp:
+        parts.append("\n---\n\n## Lean delivery (build sections)\n\n" + "\n".join(lp))
 
     out_dir = os.path.join(it, "briefs")
     os.makedirs(out_dir, exist_ok=True)

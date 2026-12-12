@@ -7,6 +7,7 @@ depends_on_iterations: []                 # other iterations whose unmerged code
 tasks:
   - id: T-01
     title: <imperative, one line>
+    row: <version-id>                      # roadmap row it delivers (matters in a batch of rows, lean-delivery §3)
     app: <app name from project.yaml>
     skill: <coding skill from CODING-KIT.md, or none>   # e.g. typeorm-add-entity; loads its guidelines
     wave: 1

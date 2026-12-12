@@ -52,11 +52,11 @@ description: Strictly cross-examine the spec (feature: iteration.md, strategic-o
 
 Detail files (`details/*.md`) linked from the spec are part of it: grill them too.
 
-## Rounds (constitution §8.5 — no fixed number)
+## Rounds (lean-delivery §4 — no fixed number)
 
 `lite` track (`state.yaml > track`): ask BLOCKERs only; MAJORs and MINORs are still found and
 returned (`MAJORS:` / `MINORS:` with a recommended answer each) for the gate — nothing found is
-dropped. Also judge size (§8.4) both ways: clearly separate usable outcomes, each worth its own
+dropped. Also judge size (lean-delivery §2) both ways: clearly separate usable outcomes, each worth its own
 iteration → a finding with a split proposal and "keep whole"; a split already made that left a
 slice too small to be worth an iteration → a finding recommending a merge. A medium,
 single-outcome spec is never a size finding. A missing case or missing detail is always a finding; length never is.
@@ -72,7 +72,7 @@ single-outcome spec is never a size finding. A missing case or missing detail is
    `applied in vN`. "Accept recommended" → apply each recommendation.
 4. Next round only if an answer raised something new: re-check only the changed sections.
    Never re-read the whole spec, never re-run the checklist.
-5. Report per round: findings opened / closed. Stop when no BLOCKER/MAJOR is open. If a round
+5. After the answers: all resolved → done; still open → continue only on those; an answer that contradicts another answer, the spec or the code → one round on just that (lean-delivery §4). Report per round: findings opened / closed. Stop when no BLOCKER/MAJOR is open. If a round
    opens about as many as it closes, say so — the orchestrator asks the human how to go on.
 
 ## Done when

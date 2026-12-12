@@ -8,10 +8,12 @@ iteration folder and keeps status and stage current.
 | --- | --- | --- | --- | --- | --- | --- |
 
 Notes format (read by `/run next`): `<release> · size: lite|full · Stitch: <screen folders> ·
-sheet: <feature-sheet rows> · decide in grill: <open choices>` — any part may be left out.
+sheet: <feature-sheet rows> · decide in grill: <open choices> · in batch <id>` — any part may be
+left out. `in batch <id>`: this row is delivered inside that iteration (`/run next --batch`,
+lean-delivery §3); its status and stage follow that iteration.
 `(_mobile)` = both versions.
 
-**Row size** (constitution §8.4, §8.9): one row = one outcome usable on its own, titled by that
+**Row size** (lean-delivery §2, lean-delivery §10): one row = one outcome usable on its own, titled by that
 outcome. A medium feature stays one row. Several outcomes, each worth an iteration → several
 rows, sliced vertically, core path first: the same feature takes the next PATCH ids
 (`0.1.0-sign-in-password`, `0.1.1-sign-in-google`). No row for a small piece (a field, a

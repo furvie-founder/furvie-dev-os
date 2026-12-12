@@ -14,19 +14,22 @@ human language. Output from `$KIT/templates/intake.md`.
 1. Read `input.md`, `state.yaml` (type, version, `research`), `project.yaml` and
    `docs/product/overview.md`. For an upgrade or bugfix, read the earlier iteration's
    `iteration.md` (or `bugfix-spec.md`).
-1b. **Size first** (constitution §8.4, §8.9) — for every input, typed or roadmap-built: list the
+1b. **Size first** (lean-delivery §2, lean-delivery §10) — for every input, typed or roadmap-built: list the
    separate outcomes it asks for. **Keep whole is the default** — a medium iteration with one
    outcome goes ahead without asking. Only when the work holds clearly separate usable
    outcomes **and** each slice would be a worthwhile iteration on its own (not a single field,
    toggle, counter, checklist or copy change), make a split your **first** question, before
    writing anything else: the recommended first slice (the core
    path the rest builds on) and why, the rest as roadmap rows (ids, titles, size), and "keep
-   it whole". Follow the split guide in §8.4 — vertical slices, no tiny slices (small pieces
+   it whole". Follow the split guide in lean-delivery §2 — vertical slices, no tiny slices (small pieces
    ride along with their slice), prefer 2–3 substantial slices, never a half that cannot work
    alone, no split that costs more than it saves. If the input is only a small piece of a
    neighbouring roadmap row, recommend merging it into that row instead. Continue with what the human picks;
    split-off parts go under "Out of scope" with their row ids. Never shorten or drop detail
    to make it look small.
+1c. **Batch of rows** (`state.yaml > rows` has 2+, lean-delivery §3): `input.md` has a section
+   per row; `intake.md` keeps a section per row under each heading (or one per row where
+   clearer), so every row's scope stays visible. Questions for all rows go in the same round.
 2. **Format.** Put every piece of the input under the template's headings. Something that fits two
    headings goes under both. Empty heading → "Not given yet."
 3. **Language.** Plain, everyday English sentences a non-technical person can read. Fix grammar,
@@ -44,7 +47,9 @@ human language. Output from `$KIT/templates/intake.md`.
    - **a hidden decision** — scope, cost, who may use it.
    Ask **all** of them in one round, most important first, related ones grouped, each with
    options and a recommendation where possible — and only what the human alone can answer.
-   A next round only for follow-ups the answers raised (constitution §8.5). When you
+   After the answers: all resolved → done; still open → ask only those; an answer that
+   contradicts another answer or the input → one question on just that (lean-delivery §4).
+   Leave out very small choices (lean-delivery §5) — the orchestrator decides and records them. When you
    are continued with answers, do not re-read files already in your context. The orchestrator appends the human's answers to
    `input.md`; you write each question and answer, in plain language, under "Questions and
    answers" and move the content to the right heading.

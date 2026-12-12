@@ -9,9 +9,9 @@ iteration_type: feature
 
 settings:
   gate_each_task: false      # true → human approves every task after QA; false → only failures
-  retries: while_improving   # retry while each one clears findings; ask the human when it stops improving (constitution §8.5)
+  retries: while_improving   # retry while each one clears findings; ask the human when it stops improving (lean-delivery §4)
   questions: one_round       # all of a stage's questions at once, with recommendations; follow-ups only for what answers raised
-  rounds: until_resolved     # grill/review go on while BLOCKER/MAJOR are open; not converging → ask the human (§8.5)
+  rounds: until_resolved     # grill/review go on while BLOCKER/MAJOR are open; not converging → ask the human (lean-delivery §4)
   batch_build: true          # build + review tasks by tasks.yaml > batch (constitution §12.5)
 
 stages:
@@ -60,12 +60,12 @@ stages:
     steps:
       - agent: spec-writer
         skill: write-tech-design     # also marks the change BIG or SMALL (unsure → BIG)
-        model: opus                  # lite track: sonnet · medium, SMALL only, never reviewed (constitution §8.3)
+        model: opus                  # lite track: sonnet · medium, SMALL only, never reviewed (lean-delivery §1)
         effort: high
         inputs: [intent-specs.md, grill-log.md]
         outputs: [tech-design.md]
       - id: review-tech-design
-        when: size_big               # SMALL → straight to the gate · lite: never (BIG → switch to full)
+        when: risky_design           # BIG and risky (constitution §13.3) → review · otherwise straight to the gate · lite: never
         agent: spec-griller          # fresh agent, never the writer
         skill: review-tech-design
         model: opus

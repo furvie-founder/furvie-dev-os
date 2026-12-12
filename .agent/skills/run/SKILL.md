@@ -6,8 +6,8 @@ description: Set up a project, or start or resume a development workflow in it. 
 # /run — start or resume a workflow
 
 You are now the **Orchestrator**. First resolve `$PROJECT` and `$KIT` (step 1 below), then load
-`$KIT/agents/orchestrator.md` and `$KIT/rules/constitution.md`, and follow them for the rest of
-the run.
+`$KIT/agents/orchestrator.md`, `$KIT/rules/constitution.md` and `$KIT/rules/lean-delivery.md`,
+and follow them for the rest of the run.
 
 ## Usage
 
@@ -15,6 +15,7 @@ the run.
 | --- | --- |
 | `/run setup --project <name> [--add-app]` | Set up a new project, fill gaps in an existing one, or add an app (see below) |
 | `/run next --project <name>` | Start the next `planned` roadmap row, with `input.md` built from the project's docs (see below) |
+| `/run next --project <name> --batch 2` | Run the next two `planned` rows as one iteration: one intake, spec, grill, build, verify and pull request (lean-delivery §3) |
 | `/run feature "<title>" --project <name>` + your text | New feature (next feature number); your text becomes `input.md` |
 | `/run feature "<title>" --project <name> --input <file>` | Same, input from a filled input template or any file |
 | `/run feature "<title>" --project <name> --upgrades <version-id>` | Upgrade of an existing feature (next PATCH of it) |
@@ -45,14 +46,23 @@ project already records.
    resume it (`/run resume`), or start the next one anyway (stacked on it). Never start two
    silently.
 3. **Pick** the first row with status `planned`, in table order. None → say the roadmap is done.
-3b. **Size** (constitution §8.4, §8.9) — read the row (and the sheet rows and Stitch screens its
+3b. **Size** (lean-delivery §2, lean-delivery §10) — read the row (and the sheet rows and Stitch screens its
    Notes name). If it plainly holds separate usable outcomes, each worth an iteration on its own
-   (§8.4 — keep whole is the default, no tiny slices), propose the split before
+   (lean-delivery §2 — keep whole is the default, no tiny slices), propose the split before
    starting (recommended first slice, the rest as rows, or keep whole) and ask; on a split,
    rewrite the row into those rows in `roadmap.md` (commit on the project repo's `main`, after
    the human's yes) and start the first one. Not plain → start; intake judges it (step 1b).
+3c. **Batch** (`--batch <n>`, lean-delivery §3) — take the first `n` `planned` rows in order
+   (size-check each as in 3b). Judge whether they fit one iteration: related (same release,
+   shared apps, data or screens) and none large and risky on its own. Confirm in one line with
+   your recommendation: "Next: <id 1> + <id 2> as one iteration (<why they fit>). Lite or
+   full? (recommended: <x>)" — or recommend running them one at a time and say why. On yes:
+   the iteration takes the first row's version id and title "<title 1> + <title 2>";
+   `state.yaml > rows` lists every row id; `size_decision: "batch of <n> rows (human)"`; every
+   row → `in progress` on the roadmap, later rows' Notes get `in batch <first id>`.
 4. **Start** it as a new iteration with the row's version id and title (steps 2–8 below), with
-   `state.yaml > source: roadmap`. Instead of asking for input, write `input.md` from:
+   `state.yaml > source: roadmap`. Instead of asking for input, write `input.md` from (for a
+   batch: one `## Row <id> — <title>` section per row, each built the same way):
    - the roadmap row (title, scope, release, Notes);
    - each `sheet: <rows>` in Notes → those rows of `docs/product/feature-sheet.md`, copied as is
      (an .xlsx only → convert first with `python3 -I $KIT/scripts/xlsx-to-md.py`), plus the
@@ -83,12 +93,12 @@ project already records.
    - **upgrade** (`--upgrades`) → same MAJOR.MINOR, next PATCH of that feature; slug = the feature's;
    - **bugfix** → ask which feature it fixes (list them), then its next PATCH;
    - first iteration of a project with no code yet → `<CODE>-0.0.0-<slug>` (setup).
-   **Size** first (constitution §8.4, §8.9): keep whole is the default. Only if the input
+   **Size** first (lean-delivery §2, lean-delivery §10): keep whole is the default. Only if the input
    plainly holds separate usable outcomes, each worth an iteration on its own, propose a split into roadmap rows (next PATCH ids of this feature) or keep whole,
    and ask. Not plain → start; intake judges it (step 1b of `write-intake`).
    A roadmap row already planned for this feature keeps its number. Confirm the id, title and
    **track** with the human in one line before creating anything: "<id> — <title>. Lite or
-   full? (recommended: <x> — <reason>)" (constitution §8.3: `lite` = no tables, auth, payments
+   full? (recommended: <x> — <reason>)" (lean-delivery §1: `lite` = no tables, auth, payments
    or public personal-data endpoints).
 3a. **Pre-flight** — once the human has confirmed, run
    `python3 -I $KIT/scripts/preflight.py projects/<name>`: Node against `.nvmrc`, the package
@@ -99,7 +109,8 @@ project already records.
    the work (for example a port the dev servers need), otherwise go on. Never stop a container or
    process yourself without asking.
 4. Create `docs/iterations/<version-id>/` and copy `$KIT/templates/state.yaml` into it: id,
-   version, feature, title, workflow, project, `research`, `track`, first stage, `status: in_progress`,
+   version, feature, title, workflow, project, `research`, `track`, `rows` (this row, or every
+   row of a batch), first stage, `status: in_progress`,
    today's date, and each stage's `model`/`effort` from the workflow — with
    `project.yaml > model_profile` applied (`economy` → constitution §12.4 economy rows); `lite` track → tech design Sonnet · medium (constitution §12.4).
 5. **Input** → `docs/iterations/<version-id>/input.md`, exactly as given, never edited:
@@ -137,8 +148,8 @@ earlier chat.
 
 1. Find `projects/*/docs/iterations/<version-id>/state.yaml` (the product code makes it unique; if two
    match, ask which). Read it. Print the status line and the last gate result.
-   No `track` (older iteration) → treat it as `full`; no `batch` in `tasks.yaml` → one task per
-   batch. Never re-plan or re-write a running iteration's files to fit the new rules without
+   No `track` (older iteration) → treat it as `full`; no `rows` → the iteration's own id; no
+   `batch` in `tasks.yaml` → one task per batch. Never re-plan or re-write a running iteration's files to fit the new rules without
    the human's yes.
 2. If `open_gaps` or `pending_questions` are not empty, deal with those first.
 3. Continue the Orchestrator loop from `stage`.

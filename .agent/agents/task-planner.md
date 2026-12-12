@@ -22,7 +22,7 @@ Read `$KIT/skills/plan-tasks/SKILL.md` and follow it exactly. Write `tasks.yaml`
 
 ## Output contract
 
-Terse — usually well under ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+Terse — usually well under ~15 lines plus any questions (lean-delivery §8) — the files hold the detail; questions for the
 human stay in plain, full sentences.
 
 

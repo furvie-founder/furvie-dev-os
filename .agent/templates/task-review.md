@@ -15,7 +15,7 @@
 ## Findings
 | # | Level | File:line | What | Why (rule / AC / check) |
 | --- | --- | --- | --- | --- |
-| 1 | MUST-FIX / SHOULD-FIX | | | |
+| 1 | MUST-FIX | | | |
 
 ## Notes for the builder
 - 

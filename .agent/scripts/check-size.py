@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show an iteration's size next to the usual sizes (constitution §8.4). No model tokens.
+"""Show an iteration's size next to the usual sizes (lean-delivery §2). No model tokens.
 
 Usage (from dev-os/):
   python3 -I .agent/scripts/check-size.py <iteration-folder> [--track lite|full]
@@ -104,7 +104,7 @@ def main():
     elif above:
         print("\nabove usual: %s — normal for a medium iteration; keep whole is the default. "
               "Offer a split only if it holds clearly separate usable outcomes, each worth an "
-              "iteration on its own (constitution §8.4)." % ", ".join(above))
+              "iteration on its own (lean-delivery §2)." % ", ".join(above))
     else:
         print("\nusual size")
     return 0

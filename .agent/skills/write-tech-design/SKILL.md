@@ -10,7 +10,7 @@ Definitions of architecture, BIG and SMALL: constitution §13.
 
 Number every section (`## 2.`, `### 2.1`) — tasks cite them by number in `design_refs`, and
 only the cited sections reach the builder. Write all the detail the build needs; no length limit
-(constitution §8.4). Prefer tables and short bullets to prose that repeats the spec. Long detail
+(lean-delivery §2). Prefer tables and short bullets to prose that repeats the spec. Long detail
 only some tasks need (full env lists, error tables, migration steps, contracts) may go in
 `details/<topic>.md`, linked from its section. `lite` track: SMALL only — anything BIG → stop and
 ask the human to switch to `full`.
@@ -32,7 +32,9 @@ ask the human to switch to `full`.
    - **Traceability** — every item above links to at least one acceptance criterion (`AC-n`).
      An item no AC needs → remove it. An AC that needs something not designed → add it.
 3. **Size** — mark each item BIG or SMALL (§13), then the whole design: BIG if any item is BIG.
-   Unsure → BIG. Give the one-line reason.
+   Unsure → BIG. Give the one-line reason. Then **Review: needed | not needed** — needed only
+   when a BIG item is risky (§13.3: auth, roles, permissions; migration on existing data;
+   payments; public endpoint with personal data; new external service). Unsure → needed.
 4. Follow the project rules and the patterns already in the code. Anything that needs a human
    choice (naming, a new service or cost, a trade-off) → return it as a question with options
    and a recommendation; never decide it.

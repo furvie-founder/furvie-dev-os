@@ -13,6 +13,8 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    tests/end-to-end → docs.
 3. For each task fill the template (`$KIT/templates/tasks.yaml`):
    - `id` (T-01…), `title` (imperative, one line)
+   - `row` — the roadmap row (version id) the task delivers; in a batch of rows every task has
+     one (lean-delivery §3), shared groundwork takes the first row that needs it
    - `depends_on` (task ids) — only real dependencies
    - `app` (from `project.yaml > apps`) and `files` (real paths, new or existing)
    - `skill` — the coding skill that matches the work and `project.yaml > stack`, from
@@ -25,7 +27,7 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
    - `size` — S (<30m), M (<1h), L (<2h). Anything bigger → split.
    - `design_refs` — the `tech-design.md` section numbers this task builds (`["2.1", "4"]`),
      plus any detail file it needs (`"details/env.md"`, or one heading: `"details/env.md#api"`).
-     Only these sections reach the builder (constitution §8.6), so list every one it needs —
+     Only these sections reach the builder (lean-delivery §6), so list every one it needs —
      and none it does not. No design → `[]`.
    - `notes` — what the builder needs that the cited sections do not say; never copy spec or
      design text into notes (cite the section in `design_refs` instead, so it is not read twice).
@@ -41,7 +43,7 @@ description: Break a locked spec into tasks.yaml — small ordered tasks (≤ ~2
      `depends_on_iterations` at the top of `tasks.yaml` and report it — the orchestrator asks the human
      to wait or stack.
 4. Compute `wave` per task: wave 1 = no dependencies; wave n = max(wave of deps) + 1.
-4b. **Split well** (constitution §8.4) — one task = one cohesive change with its own runnable
+4b. **Split well** (lean-delivery §2) — one task = one cohesive change with its own runnable
    `done_when`; trivial steps in the same area together (each task costs a build and a
    review — never one task per file or per tiny step); nothing a builder cannot hold in one run (about ≤ 2 h); risky parts in their own
    task; order so each wave unblocks the next.

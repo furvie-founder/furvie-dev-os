@@ -104,31 +104,30 @@ retries (constitution §12.4). Habits that save as much:
 5. Pick `lite` for small work (no tables, auth, payments or personal-data endpoints) when the
    iteration starts.
 
-What the kit does for you (constitution §8.3–8.6):
-- **Track** `lite` | `full`, chosen at start: lite has one grill round (BLOCKERs only) and no
-  tech-design review.
-- **No hard caps:** no limit on document length, ACs, tasks, questions, rounds or retries —
-  every detail and case stays. Size is managed by **splitting well** (constitution §8.4):
-  keep whole is the default — a medium iteration stays whole. Split only into substantial,
-  separately usable slices (vertical, core path first), never tiny ones; small pieces ride
-  along with their feature, and too-small rows get merged. Tasks: cohesive, not trivial,
-  risky parts alone.
-- **Judged at intake, for every input:** typed, a file, or a roadmap row. Only when a split
-  clearly helps is it the first question (recommended slice, the rest as roadmap rows, or keep whole).
-  `scripts/check-size.py` shows the size next to the usual size at each gate; it never blocks.
-- **Rounds by working smarter:** all of a stage's questions at once with recommendations;
-  follow-ups only for what answers raised, re-checking only what changed; MINOR grill findings
-  accepted in one reply at the gate; answers and retries continue the same agent. A grill that
-  stops converging is flagged to you instead of looping.
-- **Briefs:** builder and qa read `briefs/<id>.md` (made by `scripts/make-brief.py`): the
-  task(s), their ACs, the spec hand-off and only the cited tech-design sections — a few KB
-  instead of the whole spec, design and `tasks.yaml`.
-- **Short reports, minimal code:** agents report to the orchestrator in ~15 terse lines (your
-  files and summaries stay plain English); builders write no speculative code, but never skip
-  an AC case, error path or test.
-- **Batches:** small `mechanical` tasks (config, docs, copy) of the same wave and app are built
-  in one run and reviewed in one run (still one commit per task). `standard` and `risky` tasks
-  keep their own build and their own review.
+What the kit does for you — all in `rules/lean-delivery.md`, always on with the constitution:
+- **Batch roadmap rows:** `/run next --project <name> --batch 2` runs two related rows as one
+  iteration — one intake, spec, grill, plan, build, verify, pull request and session. Each row
+  keeps its own line on the roadmap (`in batch <id>`), its own SO and its tasks.
+- **Track** `lite` | `full`, chosen at start: lite has a lighter grill and no tech-design review.
+- **No hard caps; split well:** no limit on length, ACs, tasks, questions, rounds or retries.
+  Keep whole is the default; split only into substantial, separately usable slices; tiny
+  pieces ride along with their feature.
+- **Rounds:** every question of a stage at once, with recommendations. All resolved → done;
+  still open → only those; a contradiction → one round on just that. MINORs accepted in one
+  reply at the gate. Answers and retries continue the same agent.
+- **It learns how you decide:** every answer you give is logged in the project's
+  `.agent/decisions.md` (recommended, chosen, accepted or countered and why); at close it
+  writes lessons, and agents recommend in line with them. Only very small, reversible choices
+  are taken without asking — recorded and listed at the next gate under "Decided for you".
+- **Briefs and a code map:** builder and qa read a few-KB brief (task, ACs, spec hand-off, cited
+  design sections, your decisions and lessons, the code-scout map), not whole files. Builders
+  copy existing patterns instead of exploring.
+- **Lean QA:** only changed files and the task's checks; must-fix only — SHOULD-FIX goes to
+  `deferred.md`, shown at verify. Full test suite once, at verify. Mechanical tasks are batched;
+  standard and risky tasks are built and reviewed alone.
+- **Tech-design review only when risky** (auth, permissions, migrations on existing data,
+  payments, public personal-data endpoints, new external services).
+- **Short reports, minimal code** — never at the cost of an AC case, error path or test.
 
 ## Run the roadmap
 

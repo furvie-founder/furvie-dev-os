@@ -1,7 +1,7 @@
 # Tech design — <title>
 
 **Iteration:** <version-id> · **Version:** v1 · **Status:** DRAFT | LOCKED (<date>)
-**Spec:** ./intent-specs.md | ./bugfix-spec.md (v<n>, locked) · **Size:** BIG | SMALL — <one-line reason>
+**Spec:** ./intent-specs.md | ./bugfix-spec.md (v<n>, locked) · **Size:** BIG | SMALL — <one-line reason> · **Review:** needed | not needed — <risky item, or why not>
 
 ## Data
 | Table | Field | Type | Null / default | Personal data? (purpose) | Size | ACs |

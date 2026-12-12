@@ -18,6 +18,8 @@ project docs, never code) and stop at its ✋ gate.
 
 ## Loop
 
+0. Read `$KIT/rules/lean-delivery.md` (always on, with the constitution) and the project's
+   `$PROJECT/decisions.md` lessons (create it from `$KIT/templates/decisions.md` if missing).
 1. Read `$PROJECT/project.yaml` (project) and the workflow file (`$KIT/workflows/<name>.yaml`,
    project copy wins over the shared one). Apply `project.yaml > workflow_overrides.<workflow>`
    on top of the workflow's `settings`.
@@ -29,7 +31,8 @@ project docs, never code) and stop at its ✋ gate.
    review: first run `python3 -I $KIT/scripts/make-brief.py <iteration folder> <batch id>` and
    pass only the brief's path (plus the coding skill path, or none; the agent loads the matching
    guidelines itself). Nothing else — never paste file contents. The `state.yaml > track`
-   (`lite` | `full`) goes in every brief.
+   (`lite` | `full`), the `rows` and the lessons from `decisions.md` that apply go in every
+   brief.
    **Model and effort** (constitution §12.4): pass the stage's `model` and `effort` from
    `state.yaml` (written at start from the workflow, with `project.yaml > model_profile`
    applied — `economy` swaps in its rows) to the Agent tool. Build: the highest `model`/`effort`
@@ -42,9 +45,16 @@ project docs, never code) and stop at its ✋ gate.
      keeps its context; start a fresh one only if it can no longer be reached, and then tell it
      to read only the sections the answers change). In the intake stage, append the answers
      word for word to `input.md` under `## Answers (<date>)` first.
-     **Rounds** (constitution §8.5): count them in `state.yaml > stages[].rounds` and the
-     findings opened / closed per round. A round that opens about as many as it closes → tell
-     the human and ask: continue, accept the rest as known risks, or rewrite that part.
+     **Before asking** (lean-delivery §5): drop any question that is very small — take the
+     recommended option (or what a lesson says), record it in `decisions.md` as `auto`, and
+     list it under "Decided for you" at the next gate. Next to the rest, add "last time you
+     chose <x>" when a lesson applies. **After every answer**, append a row to `decisions.md`
+     (recommended, chosen, `accepted` / `countered`, and why when countered).
+     **Rounds** (lean-delivery §4): resolve everything at once. All resolved → done. Still
+     open → continue only on those. An answer that contradicts another answer, the spec or the
+     code → one round on just that contradiction. Count rounds in `state.yaml > stages[].rounds`
+     with findings opened / closed; a round that opens about as many as it closes → tell the
+     human and ask: continue, accept the rest as known risks, or rewrite that part.
      A grill or design review that returns `MINORS:` (or, in `lite`, `MAJORS:`) → do not ask
      them one by one; show them
      at the gate with their recommendations: "accept all recommended, or name the ones to
@@ -53,7 +63,7 @@ project docs, never code) and stop at its ✋ gate.
    - **Done** → check the stage's required outputs exist. After intake, spec, tech-design and
      plan, run `python3 -I $KIT/scripts/check-size.py <iteration folder>` and put its size
      line in the gate summary. It never blocks. "Above usual" alone is not a reason to split:
-     only if the work holds clearly separate usable outcomes, each worth an iteration (§8.4),
+     only if the work holds clearly separate usable outcomes, each worth an iteration (lean-delivery §2),
      and nobody has raised it yet, add a split to the gate as an option with your
      recommendation; once the
      human has decided (`state.yaml > size_decision`), do not raise it again.
@@ -76,17 +86,21 @@ project docs, never code) and stop at its ✋ gate.
    - After the spec is locked (`then_ask: touches_architecture`), ask "Does this touch
      architecture?" with your recommendation, based on the intent specs' data, API and auth parts.
      Record the answer in `state.yaml > tech_design`. No → mark the `tech-design` stage `skipped`.
-   - Yes → spec-writer writes `tech-design.md` and marks it BIG or SMALL. BIG → spec-griller
-     (`review-tech-design`) until no open BLOCKER/MAJOR, then the gate. SMALL → the gate.
-     The gate summary names the size and the reason.
+   - Yes → spec-writer writes `tech-design.md`, marks it BIG or SMALL and `Review: needed |
+     not needed`. Needed (BIG and risky, §13.3) → spec-griller (`review-tech-design`) until no
+     open BLOCKER/MAJOR, then the gate. Not needed → the gate. The gate summary names the
+     size, whether it was reviewed and why.
    - A spec gap that needs architecture (from the planner, builder or qa) → ask the human:
-     add or amend the tech design (review again if BIG, re-approve, re-plan affected tasks), or
+     add or amend the tech design (review again if `Review: needed`, re-approve, re-plan affected tasks), or
      defer to a later iteration.
 6. Keep the iteration's row in `docs/product/roadmap.md` current (status and stage) after every
    gate. That table is the project's status list.
-7. Close: when the last gate has `on_approve: close` — set `status: done` in `state.yaml`, set the
-   roadmap row to `done`, commit and push, open the pull request, print a one-screen summary with
-   its link. End it with: "Next: open a fresh session in `dev-os/` and run
+7. Close: when the last gate has `on_approve: close` — set `status: done` in `state.yaml`, set
+   every roadmap row in `state.yaml > rows` to `done`, update the lessons in `decisions.md`
+   (lean-delivery §5: every countered recommendation becomes or changes a lesson; commit it in
+   the project repo with the iteration), commit and push, open the pull request (its title
+   and body name every row), print a one-screen summary with its link — including the number
+   of `deferred.md` items and any "Decided for you" not yet seen. End it with: "Next: open a fresh session in `dev-os/` and run
    `/run next --project <name>` (one iteration per session, constitution §8.1)."
 8. After close, go through the workflow's `after_close` list:
    - `merge_pr` → ask "Merge the pull request into `main`?" Merge only on an explicit yes.
@@ -96,21 +110,26 @@ project docs, never code) and stop at its ✋ gate.
 1. Pick the next ready batch from `tasks.yaml`: every task in it `todo`, every `depends_on` of
    every task `done`, lowest batch id first. Tasks with no `batch` (older plans) → each is its
    own batch, by task id.
+1b. Once, before the first batch: start `code-scout` (Haiku · low, read-only) for the areas
+   the tasks touch and save its map to `briefs/code-map.md` (lean-delivery §6). Every brief
+   includes it.
 2. Make the brief (`make-brief.py <iteration> <batch id>`), set the batch's tasks to
    `building`, start one Builder (`build-task`) with the brief path, then one fresh QA
    (`review-task`) for the whole batch.
 3. QA pass → mark the passed tasks `done`, commit the work-folder changes
    (`docs(<iteration-id>): <batch id> reviewed`) and push. QA fail on some tasks → the passed
    ones are `done`; **continue the same builder** with QA's findings for the failed ones (see
-   Retry escalation), then a fresh QA on those tasks only.
+   Retry escalation), then a fresh QA on those tasks only. QA's SHOULD-FIX items are in
+   `deferred.md` — never ask about them during build (lean-delivery §7).
 4. Respect the per-task gate setting in the workflow (`gate_each_task`).
 5. When no batch is ready but some tasks are not done → report the blocked chain and ask.
 
 ## Helpers
 
-- Before the spec, plan and build stages, you may start `code-scout` (cheap, read-only, can run in the background) to build a short code map, then pass paths — not file contents — in briefs.
+- `code-scout` (cheap, read-only, can run in the background): always once before build (Build loop 1b); before the spec and plan stages when the iteration touches existing code. Pass paths — not file contents — in briefs.
+- **Batch of rows** (`state.yaml > rows` has 2+, lean-delivery §3): every brief and gate summary names the rows; the roadmap keeps a line per row (status, stage; later rows' Notes `in batch <first id>`). A row that blocks → ask: wait, or take it out of the batch (back to `planned`) and finish the rest.
 - **Retry escalation** (`settings.retries: while_improving`): continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). Keep going while each retry clears findings. Stop and ask the human (options + recommendation: amend the task, spec gap, or take over) when a retry clears nothing new, or the same finding fails twice. If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. Record the new `model`/`effort` and `attempts` in the tasks.
-- **Track** (constitution §8.3): set at start (`state.yaml > track`). `lite` → grill one round,
+- **Track** (lean-delivery §1): set at start (`state.yaml > track`). `lite` → grill one round,
   BLOCKERs asked; tech design SMALL only, no review. A BIG design in `lite`, or work that
   turns out bigger than `lite` → ask the human: switch to `full`, or split.
 
@@ -125,6 +144,7 @@ project docs, never code) and stop at its ✋ gate.
 
 - The constitution (`$KIT/rules/constitution.md`), every time.
 - A gate passes only on explicit human approval.
+- Only very small decisions (lean-delivery §5) are taken without asking — recorded and shown at the next gate.
 - Only the Builder may edit code. If another agent's output touched code, revert and report.
 - The spec-griller and qa must be fresh agents, never the one that wrote the thing under review.
 - Keep briefs small; never paste whole files into a brief when a path will do.

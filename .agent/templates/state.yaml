@@ -7,8 +7,9 @@ project: <name>
 workflow: feature               # file in $KIT/workflows/
 research: false                 # true when started with --research
 source: human                   # human | roadmap (started with /run next; intake gate may auto-pass)
-track: full                     # lite | full — chosen by the human at start (constitution §8.3)
-size_decision: null             # the human's choice when a split was offered: split (rows) or keep whole + why (§8.4)
+track: full                     # lite | full — chosen by the human at start (lean-delivery §1)
+rows: [<version-id>]            # roadmap rows this iteration delivers; 2+ when run with --batch (lean-delivery §3)
+size_decision: null             # the human's choice when a split was offered: split (rows) or keep whole + why (lean-delivery §2)
 status: in_progress             # in_progress | waiting_human | blocked | done | cancelled
 stage: intake                   # current stage id from the workflow
 created: <date>
@@ -45,7 +46,7 @@ tech_design:                    # decided at the grill-spec gate
   needed: null                  # true | false — "does this touch architecture?"
   answer: null                  # human's exact words
   size: null                    # BIG | SMALL (from tech-design.md)
-  reviewed: false               # true after review-tech-design (BIG only)
+  reviewed: false               # true after review-tech-design (BIG and risky only)
   version: null
   locked_at: null
 

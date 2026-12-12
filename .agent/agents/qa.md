@@ -26,7 +26,7 @@ Subagents cannot call skills directly: read `$KIT/skills/<skill>/SKILL.md` and f
 
 ## Output contract
 
-Terse — usually well under ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+Terse — usually well under ~15 lines plus any questions (lean-delivery §8) — the files hold the detail; questions for the
 human stay in plain, full sentences.
 
 
@@ -34,14 +34,14 @@ human stay in plain, full sentences.
 STATUS: pass | fail
 SKILL: review-task | verify-work
 TASK: <id, batch id or "all">  (a batch: PASSED: <ids> · FAILED: <ids>)
-FINDINGS:
+FINDINGS:            (review-task: MUST-FIX only — SHOULD-FIX goes to deferred.md)
 1. [MUST-FIX] <file:line> <what> — <why, which rule/criterion>
-2. [SHOULD-FIX] ...
 CHECKS_RUN: <command> → <result>
 WROTE: <qa notes file>
 ```
 
-`pass` only when there is no MUST-FIX. SHOULD-FIX items are listed for the human, not blocking.
+`pass` only when there is no MUST-FIX. SHOULD-FIX items go to `deferred.md` (lean-delivery §7),
+never to the human during build.
 
 ## Never
 

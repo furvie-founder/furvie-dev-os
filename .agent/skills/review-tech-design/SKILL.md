@@ -1,6 +1,6 @@
 ---
 name: review-tech-design
-description: Strictly review a BIG tech-design.md against the locked spec — everything traces to an acceptance criterion, nothing needed is missing, data/API/auth risks found — in rounds, logged in grill-log.md. Use for the review-tech-design step; only for BIG designs; must be run by an agent that did not write the design.
+description: Strictly review a BIG tech-design.md against the locked spec — everything traces to an acceptance criterion, nothing needed is missing, data/API/auth risks found — in rounds, logged in grill-log.md. Use for the review-tech-design step; only for BIG designs marked risky (Review: needed); must be run by an agent that did not write the design.
 ---
 
 # Tech design review (strict)
@@ -41,7 +41,7 @@ Definitions of BIG and SMALL: constitution §13.
 
 Detail files (`details/*.md`) linked from the design are part of it: review them too.
 
-## Rounds (constitution §8.5 — no fixed number)
+## Rounds (lean-delivery §4 — no fixed number)
 
 1. Go through the checklist **once**. Findings go under `## Tech design review` → `### Round 1`,
    id `T-1.<n>`, level (BLOCKER / MAJOR / MINOR), finding, question, options, recommendation.
@@ -51,7 +51,7 @@ Detail files (`details/*.md`) linked from the design are part of it: review them
 3. Answers (you are continued with them — context kept): record each verbatim, apply it to
    `tech-design.md`, bump its version, note `applied in vN`.
 4. Next round only if an answer raised something new: re-check only the changed sections.
-5. Report per round: findings opened / closed. Stop when no BLOCKER/MAJOR is open; if not
+5. After the answers: all resolved → done; still open → continue only on those; an answer that contradicts another answer, the spec or the code → one round on just that (lean-delivery §4). Report per round: findings opened / closed. Stop when no BLOCKER/MAJOR is open; if not
    converging, say so — the orchestrator asks the human.
 
 ## Done when

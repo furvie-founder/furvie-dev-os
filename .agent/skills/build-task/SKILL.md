@@ -12,7 +12,7 @@ order, one commit per task. Load the coding rules (step 1) once for the whole ba
 
 1. **Load** — your brief (`briefs/<id>.md`: task(s), ACs, spec hand-off, tech-design sections,
    constitution build rules), `project.yaml` and project rules. Not the whole `tasks.yaml`,
-   spec, tech design or constitution (constitution §8.6). Then the coding rules:
+   spec, tech design or constitution (lean-delivery §6). Then the coding rules:
    - task has a `skill` → `$KIT/skills/<skill>/SKILL.md`, `$KIT/rules/coding/typescript-guidelines.md`
      and every guideline file the skill names in its "Follows" line;
    - `skill: none` and the task changes code → `typescript-guidelines.md` plus the guidelines
@@ -26,14 +26,16 @@ order, one commit per task. Load the coding rules (step 1) once for the whole ba
    tokens and ui components — never paste its markup, scripts or raw colours.
    **On a retry** you are continued with qa's findings (context kept): fix every MUST-FIX it
    lists, in the failed tasks only — nothing else, and re-read nothing but the files you fix.
-2. **Check** — read every file in `files` that already exists. Confirm the task still makes sense
+2. **Check** — use the brief's code map (lean-delivery §6) to go straight to the files and the
+   existing patterns to copy; do not explore beyond it unless it is missing something. Read
+   every file in `files` that already exists. Confirm the task still makes sense
    against the real code. If it does not → `STATUS: spec_gap` or `blocked`, stop.
 3. **Plan (short)** — 3–6 lines: what you will change and why. If the plan needs anything not in
    the spec, tech design or task — above all any architecture change (constitution §13) — →
    spec gap, stop.
 4. **Build** — smallest change that satisfies the
    task; match existing patterns; no unrelated refactors, no speculative code (constitution
-   §8.7) — but every AC case, error path, validation and test the task needs.
+   lean-delivery §8) — but every AC case, error path, validation and test the task needs.
 5. **Check** — run `done_when`. Also run the project's lint and typecheck for the touched app if
    `project.yaml > commands` defines them. Fix failures that are inside this task's scope.
 6. **Update the task** — in `tasks.yaml`: `status: in_review`, `attempts` + 1.

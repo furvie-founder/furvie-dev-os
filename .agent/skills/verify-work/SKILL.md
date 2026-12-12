@@ -18,7 +18,8 @@ description: Verify a whole iteration at the end — every acceptance criterion 
    a tech design, the built data, modules and endpoints match it; architecture changes with no
    tech design → fail.
 7. Fill `$KIT/templates/verification.md` → `docs/iterations/<version-id>/verification.md`:
-   - AC results table, risk-gate table, checks run, open SHOULD-FIX items, known risks carried forward.
+   - AC results table (per row in a batch of rows, lean-delivery §3), risk-gate table, checks
+     run, the count and path of `deferred.md` items, known risks carried forward.
    - **Retro** — 3 lines: what went well, what slowed us, one change to the workflow or skills.
    - **Docs check** — if the iteration changed how the system is built, `docs/architecture/` is
      updated to match (a task in the plan does this). Missing update → fail.

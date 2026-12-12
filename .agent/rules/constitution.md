@@ -22,7 +22,10 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
 1. Never make a product, architecture, naming, cost or scope decision on the human's behalf.
    Present options (2–4), a recommendation with one-line reasoning, and ask.
 2. Small, reversible implementation details (variable names, file order inside a folder already
-   agreed) may be decided by the Builder and stated in the task notes.
+   agreed) may be decided by the Builder and stated in the task notes. The orchestrator may take
+   only the **very small** decisions defined in lean-delivery §5 — recorded in the project's
+   `decisions.md` and listed at the next gate, where the human can counter them. Anything
+   bigger, or unsure, is asked.
 3. If a request is ambiguous, ask one clear question before acting. Never fill a gap with a guess
    and carry on silently.
 
@@ -95,98 +98,10 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    never in the same long chat. The orchestrator ends every close summary by saying so.
 2. Prefer designs that keep server load low (cache, static where possible). Flag any choice that
    adds an always-on process or a paid service.
-3. **Track** — every iteration runs as `lite` or `full` (`state.yaml > track`). The orchestrator
-   recommends one in the same line that confirms the version id, and the human picks.
-   - `lite` — no new or changed tables, no auth/roles/permissions, no payments, no public
-     endpoint that takes personal data. Typically UI, copy, config, docs or a small API change.
-     Grill: BLOCKERs asked, everything else shown at the gate. Tech design: SMALL only, never reviewed (anything BIG →
-     ask the human to switch to `full`).
-   - `full` — everything else. The stages as the workflow lists them.
-4. **Right size by judgement — no hard caps.** Nothing in the kit is capped: not document
-   length, ACs, tasks, capabilities, questions, rounds or retries. Numbers anywhere in the kit
-   are *usual sizes* to help the human judge, never a stop. Every detail and case the work
-   needs is written; trimming to look small is forbidden. Size is managed by **splitting well**:
-   **Keep whole is the default.** A medium iteration — one outcome, even with several
-   capabilities, a few apps and a few dozen ACs — stays whole. Every iteration pays a fixed
-   cost (intake, spec, grill, plan, verify, pull request), so splitting too fine wastes as much
-   as an iteration too big, and scatters one feature across many reviews.
-   **Iteration split** — recommend one only when **both** hold:
-   1. the work holds clearly separate outcomes a user or developer can use on their own, and
-   2. each slice would be a worthwhile iteration in its own right — a real feature path, not a
-      single field, toggle, counter, checklist, copy change or one screen state.
-   How to slice:
-   - Slice vertically: a thin path through every app it needs (screen + api + data), not one
-     layer at a time.
-   - First slice = the core path the rest builds on (e.g. email + password before Google).
-   - Order the rest by dependency, then risk or unknowns (early), then value.
-   - Each slice is shippable and testable alone; never split one outcome so neither half works.
-   - Do not split when the parts cannot be used or tested apart, or when the split would cost
-     more (repeated setup, docs and reviews) than it saves.
-   - **No tiny slices:** a small piece rides along with the slice it belongs to (e.g. the
-     referral-source field goes with registration, page-view counting with the pet page),
-     never its own iteration. Prefer 2–3 substantial slices to many small ones.
-   - **Merge too-small work:** a roadmap row or input that is only a small piece of a
-     neighbouring feature → recommend merging it into that row instead.
-   - Always offer "keep it whole" too; the human decides (recorded in
-     `state.yaml > size_decision`). The rest becomes `planned` roadmap rows (same feature →
-     next PATCH ids, e.g. `0.1.0-sign-in-password`, `0.1.1-sign-in-google`), listed in Out of
-     scope with their ids. Roadmap rows change only with the human's yes (§10.3).
-   **Task split** — one task = one cohesive change with its own runnable `done_when`.
-   - Not too small: each task costs a build and a review, so trivial steps in the same area
-     belong together — never one task per file or per tiny step.
-   - Not too big: a builder must hold it in one run (about ≤ 2 h of work).
-   - Risky parts (auth, permissions, migrations on data, payments) go in their own task, so
-     they get Opus and their own review.
-   - Order so each wave unblocks the next; independent work in the same wave.
-   **Where it is judged:** intake (first, for every input — typed, file or roadmap row), then
-   the iteration doc, the grill and the plan. `$KIT/scripts/check-size.py` prints capabilities,
-   apps, ACs and tasks next to the usual sizes after each of those stages (no model tokens);
-   the orchestrator shows it in the gate summary. It never blocks.
-   **Detail files** (optional): long detail only some tasks need (full variable lists, error
-   tables, contracts, setup steps, UI copy) may live in `details/<topic>.md`, linked from its
-   spec or design section and reviewed with it; tasks cite them in `design_refs`, so each
-   brief carries only what that builder needs.
-5. **Rounds — fewer by working smarter, not by a cap.**
-   - Ask every question a stage has in **one** round, most important first, related ones
-     grouped, each with options and a recommendation — so "accept all recommended" is one
-     reply. Ask only what the human alone can answer; find the rest in the docs and code.
-   - A next round only for what the answers raised, and it re-checks only the changed parts.
-   - Grilling and design review go on while a BLOCKER or MAJOR is open. MINORs are not asked;
-     they come at the gate with recommendations, accepted or changed in one reply. Each round
-     should be smaller than the last; if a round opens about as many findings as it closes
-     (not converging), the orchestrator says so and asks: continue, accept the rest as known
-     risks, or rewrite that part. `lite` grill: BLOCKERs are asked, the rest shown at the gate.
-   - Answers, changes and retries **continue the same agent** (context kept). A fresh agent
-     only for a new stage, for independence (griller, qa), or when the earlier one is gone.
-   - Retry after a qa fail: go on while each retry clears findings, one step stronger each
-     time. When a retry clears nothing new, or the same finding fails twice, stop and ask the
-     human with options.
-6. **Briefs** — builder and qa read a brief made by `$KIT/scripts/make-brief.py` (the task or
-   batch, its ACs, the spec hand-off and tech-design sections it needs, the human's decisions,
-   changes after approval and accepted risks, and the build sections of this constitution),
-   not the whole `tasks.yaml`, spec, tech design or this file. When the brief is not enough,
-   the agent opens the section it needs — quality first, tokens second. Script warnings
-   (missing AC, no `design_refs`) go to the agent's brief as a note.
-7. **Short reports, minimal code.**
-   - Agent → orchestrator reports (the output contracts) are terse: fragments are fine, usually
-     well under ~15 lines plus any questions, no restating the brief, no pleasantries, no summary of what the files already
-     say. Anything the human reads — spec, intake, design, reviews, gate summaries, questions
-     — stays in plain, full English (§3.3).
-   - Code: write only what the task needs — no speculative helpers, options, abstractions,
-     config or comments that repeat the code. Never at the cost of an AC case, an error path,
-     input validation or a test the spec or project rules ask for.
-8. **What never gets cut:** the detail and cases the work needs (§8.4); every `done_when` run by the builder and re-run by a fresh qa; qa
-   and griller independent of the author; every AC checked in verify; risky tasks alone on
-   Opus · high; every gate a human yes.
-9. **Size is judged where an iteration is born.**
-   - **Input** (`/run feature`, `/run bugfix`, `/run next`, any `--input` file): intake first
-     lists the separate outcomes asked for. Only when both split conditions of §8.4 hold does
-     it make a split its first question (recommended slices, or keep whole); a medium,
-     single-outcome iteration goes ahead whole without asking. Too small → it may recommend
-     merging with a neighbouring row.
-   - **Roadmap rows:** written as one usable outcome each, titled by that outcome, with a size
-     guess in Notes (`size: lite|full`). Setup is sliced the same way (e.g. monorepo + api,
-     app shells, ui + theme).
+3. **Lean delivery** — `$KIT/rules/lean-delivery.md` is always on, with this constitution: track
+   (`lite` | `full`), right-sizing and splitting, batching roadmap rows, rounds, small
+   decisions and the decision log, briefs and the code map, build and qa, short reports, and
+   what never gets cut. It never weakens a rule here.
 
 ## 9. Honesty
 
@@ -254,11 +169,11 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    Risky build tasks, their review and retries stay on Opus · high; everything else is unchanged.
    The profile applies when an iteration starts (its stage models are written to `state.yaml`);
    switching a running iteration means updating its `state.yaml` stages, with the human's yes.
-   Retry after a qa fail (§8.5): the same builder continues with qa's full findings; raise
+   Retry after a qa fail (lean-delivery §4): the same builder continues with qa's full findings; raise
    effort one level, or the model one level (Haiku → Sonnet → Opus) if effort is already high.
    It stops and asks the human when a retry clears nothing new or a finding fails twice.
 5. Only read-only agents (code-scout) may run in the background. Builds run one at a time — one
-   task, or one batch (§8, `tasks.yaml > batch`): several small `mechanical` tasks of the same
+   task, or one batch (lean-delivery §7, `tasks.yaml > batch`): several small `mechanical` tasks of the same
    wave and app built in one run, one commit per task, reviewed together. `standard` and
    `risky` tasks are always built and reviewed alone.
 
@@ -273,11 +188,15 @@ never edited; `intake.md` is its cleaned version. **"The tech design"** means th
    the grill-spec gate; "no" skips the stage and is recorded in `state.yaml > tech_design`.
 3. **BIG** changes: a new table; a new module, controller or service; a new endpoint or a changed
    endpoint contract; a new integration or background job; any change to auth, roles or
-   permissions; a destructive migration (drop or rename with data). BIG tech designs get a
-   strict review (spec-griller, `review-tech-design`) before the human approval.
+   permissions; a destructive migration (drop or rename with data). A BIG design that is also
+   **risky** — auth, roles or permissions; a migration on existing data; payments; a public
+   endpoint with personal data; a new external service — gets a strict review (spec-griller,
+   `review-tech-design`) before the human approval. Other BIG designs go straight to the human
+   approval, the reason in the gate summary (lean-delivery §7).
 4. **SMALL** changes: a new optional field, a new index, an extra field in a response. SMALL tech
    designs go straight to the human approval.
-5. If unsure whether a change is BIG or SMALL, it is BIG. One BIG item makes the whole design BIG.
+5. If unsure whether a change is BIG or SMALL, it is BIG; if unsure whether it is risky, it is
+   risky. One BIG item makes the whole design BIG; one risky item makes it reviewed.
 6. If the task-planner or builder finds an architecture change that is not in a locked tech
    design (or the stage was skipped), they stop and raise a spec gap. Nobody adds architecture
    during build.

@@ -13,6 +13,9 @@ per task. Each task passes or fails on its own.
 1. Read the build brief (`briefs/<id>.md`: task(s), ACs, spec hand-off, tech-design sections,
    constitution build rules) and the project rules — not the whole `tasks.yaml`, spec or tech
    design. Load the coding rules once per batch.
+   Check **only the changed files** and the task's or batch's own checks (`done_when`, lint
+   and typecheck of the touched app); the full test suite runs once, at verify
+   (lean-delivery §7).
 2. Look at each task's commit diff (the `commit` in the brief or the builder's report; on a
    retry, all of the task's commits).
 3. Check, in this order:
@@ -29,7 +32,7 @@ per task. Each task passes or fails on its own.
       spec.
    7. **Tests** — the behaviour the task adds is covered where the project expects tests.
       Minimal code is fine; a missing AC case, error path or test is a MUST-FIX (constitution
-      §8.7).
+      lean-delivery §8).
    8. **Design** (tasks with a `design` list) — by each picture's **Use** in `design/design.md`:
       `exact` → open the picture and a screenshot of the built UI (390 px and 1280 px) and
       compare; a visible difference in layout, spacing, size or words → MUST-FIX. `layout` and
@@ -38,7 +41,11 @@ per task. Each task passes or fails on its own.
 4. Fill `$KIT/templates/task-review.md` → `docs/iterations/<version-id>/task-reviews/<id>.md`
    (`T-01.md` or `B-01.md`, one section per task; on a retry, overwrite it and raise the attempt
    number). Keep it short: verdict, checks run, findings — no restating the task.
-5. Return `pass` (no MUST-FIX in any task) or `fail` with the failed task ids and findings.
+5. SHOULD-FIX items (style, small improvements, nice-to-haves that no rule, AC or check
+   requires) → append to `docs/iterations/<version-id>/deferred.md` (from
+   `$KIT/templates/deferred.md`), not to the return. Never a question.
+6. Return `pass` (no MUST-FIX in any task) or `fail` with the failed task ids and the MUST-FIX
+   findings only.
 
 ## Done when
 

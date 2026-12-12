@@ -8,9 +8,9 @@ description: Write the iteration's spec files from an approved intake and iterat
 Outputs from `$KIT/templates/`: `capabilities.md`, `intent-specs.md`, `risks.md`. Ids restart in
 every iteration (constitution §14).
 
-**Detail** (constitution §8.4): no limit on length, ACs or capabilities — write every AC, case
+**Detail** (lean-delivery §2): no limit on length, ACs or capabilities — write every AC, case
 and detail the work needs. Many ACs alone are no reason to split. Only if writing the spec
-shows clearly separate usable outcomes, each worth an iteration on its own (§8.4), and size is
+shows clearly separate usable outcomes, each worth an iteration on its own (lean-delivery §2), and size is
 not decided yet, return a split proposal with your recommendation. Write
 for a builder: no restating the intake, "none" for a section with nothing to say, each
 decision written once where it applies. Long detail only some tasks need may go in
@@ -21,7 +21,8 @@ decision written once where it applies. Long detail only some tasks need may go 
 1. Read `intake.md`, `iteration.md`, `strategic-outcome.md`, `project.yaml`, project rules, and the
    `docs/architecture/` files the iteration touches.
 2. **Capabilities** — `C-001…`, one per thing the system must be able to do. What, not how; no
-   technology. Each: Supports `SO-001`, Who, Description, its Intent spec.
+   technology. Each: Supports `SO-001`, Who, Description, its Intent spec. In a batch of rows
+   (lean-delivery §3) each also names its **Row** (version id) and supports that row's SO.
 3. **Intent specs** — one `IS-nnn` per capability, all twelve sections:
    - **Acceptance criteria** `AC-01…` numbered across the whole file (never restart per IS), in the
      form `WHEN <situation> THE SYSTEM SHALL <observable result>`, each with how it is checked.

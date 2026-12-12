@@ -18,14 +18,16 @@ Outputs: `iteration.md` from `$KIT/templates/iteration.md` and `strategic-outcom
    - What it delivers and why now — 2–4 sentences each, from the intake.
    - The "In this iteration" table: leave rows as placeholders (`C-001 <name>`) — the spec stage
      fills ids. Name the capabilities you expect, in plain words.
-   - **Size** (constitution §8.4): now that the capabilities are named, look again. If they
-     hold clearly separate usable outcomes, each worth an iteration on its own (§8.4 — keep
+   - **Size** (lean-delivery §2): now that the capabilities are named, look again. If they
+     hold clearly separate usable outcomes, each worth an iteration on its own (lean-delivery §2 — keep
      whole is the default; no tiny slices), and nobody has decided on size yet
      (`state.yaml > size_decision`), return a split proposal (recommended first slice, the
      rest as roadmap rows, or keep whole) before writing the outcome.
    - Out of scope (from the intake) and **Downstream**: what depends on this shipping, what comes
      after.
-3. **strategic-outcome.md** — `SO-001`:
+3. **strategic-outcome.md** — `SO-001` (a batch of rows, lean-delivery §3: one SO per row,
+   `SO-001`, `SO-002`…, each naming its row id; the "In this iteration" table names the row of
+   each capability):
    - "When we succeed": a result for users or the business that could be told to a board — not
      a feature being finished.
    - Signals with today / target / how measured. Unknown numbers → open question, never invented.

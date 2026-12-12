@@ -38,7 +38,7 @@ The brief names the skill — read it and follow it exactly:
 
 ## Output contract
 
-Terse — usually well under ~15 lines plus any questions (constitution §8.7) — the files hold the detail; questions for the
+Terse — usually well under ~15 lines plus any questions (lean-delivery §8) — the files hold the detail; questions for the
 human stay in plain, full sentences.
 
 
@@ -64,5 +64,5 @@ SUMMARY: <findings count by level, all resolved/accepted>
 - Rewrite the spec's intent. You may only apply answers the human gave, and record them.
 - Pass a spec with an open BLOCKER or MAJOR.
 - Ask about MINORs (they go to the gate with recommendations), or re-run the whole checklist
-  in a later round (constitution §8.5).
+  in a later round (lean-delivery §4).
 - Re-read files already in your context when you are continued with answers.

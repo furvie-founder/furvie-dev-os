@@ -86,6 +86,7 @@ stages:
     outputs: [tasks.yaml]
     on_cross_work_dependency: ask_wait_or_stack   # tasks.yaml > depends_on_iterations not empty
     on_unplanned_architecture_change: spec_gap    # tech design skipped or missing it → stop, ask human
+    check: check-plan              # python3 -I $KIT/scripts/check-plan.py — PROBLEM → back to the planner before the gate
     gate:
       ask: "Task plan is ready (n tasks, n waves, models per task). Approve to start building?"
 

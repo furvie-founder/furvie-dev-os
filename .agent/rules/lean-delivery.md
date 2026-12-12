@@ -128,10 +128,16 @@ The kit learns how the human decides, so it asks less over time without deciding
   sections of the constitution and of this file) — not the whole `tasks.yaml`, spec, tech
   design or constitution. When the brief is not enough, the agent opens the section it needs —
   quality first, tokens second.
-- **Code map, always:** before the build stage the orchestrator runs `code-scout` once
-  (Haiku · low, read-only) and saves its map to `briefs/code-map.md`: where each touched area
-  lives, the existing files to copy patterns from, the commands. Every brief includes it, so
-  builders reuse existing patterns and go straight to the files instead of exploring.
+- **Code Scout index, always:** a nested, small index kept by script (no model tokens) —
+  `dev-os/.code-scout/root.json` (the kit and every project) → `projects/<p>/.agent/index/
+  index.json` (apps) → `<app>.json` (features, shared areas, `patterns`: what to copy for a new
+  endpoint, page, form…) → `<app>/<feature>.json` (files: role, symbols, routes). Nobody reads
+  the JSON whole: `python3 -I .agent/scripts/code-scout.py show | find | for-files` returns one
+  level or one slice. The orchestrator runs `code-scout.py build <p>` before build and at close
+  (only changed files are re-read; the project index is committed in the project repo, so a
+  fresh session has it); the `code-scout` agent (Haiku) fills missing `patterns` once per app.
+  Every brief includes the index slice for its tasks' files and the app's patterns, so builders
+  copy existing patterns and go straight to the files instead of exploring.
 
 ## 7. Build and QA
 

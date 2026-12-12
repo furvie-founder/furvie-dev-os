@@ -14,10 +14,12 @@ The brief holds, for each task in it:
   - the tech-design.md sections and detail files named in its `design_refs`
     (e.g. "2.1", "5", "details/env.md", "details/env.md#api"),
     or, with no design_refs, the Traceability rows that name its ACs
-plus, once: the project's lessons (decisions.md), the code map (briefs/code-map.md), and the
+plus, once: the project's lessons (decisions.md), the Code Scout index slice for the tasks'
+files and their apps' patterns, and the
 constitution and lean-delivery sections a builder/reviewer needs.
 """
 import argparse
+import subprocess
 import os
 import re
 import sys
@@ -182,6 +184,35 @@ def lessons(it):
     return ""
 
 
+def index_slice(it, tasks, warnings):
+    """The Code Scout index entries for the tasks' files, plus each app's patterns (lean-delivery §6)."""
+    parts = os.path.abspath(it).split(os.sep)
+    if "projects" not in parts:
+        return ""
+    project = parts[parts.index("projects") + 1]
+    devos = os.sep.join(parts[:parts.index("projects")])
+    script = os.path.join(devos, ".agent", "scripts", "code-scout.py")
+    if not os.path.exists(os.path.join(devos, "projects", project, ".agent", "index", "index.json")):
+        warnings.append("no Code Scout index for %s — run code-scout.py build %s (lean-delivery §6)" % (project, project))
+        return ""
+    files = sorted({f for t in tasks for f in (t.get("files") or [])})
+    apps = sorted({t.get("app") for t in tasks if t.get("app")})
+
+    def run(*args):
+        r = subprocess.run([sys.executable, "-I", script] + list(args), cwd=devos,
+                           capture_output=True, text=True)
+        return r.stdout.strip()
+    out = []
+    if files:
+        out.append(run("for-files", project, *files))
+    for a in apps:
+        pat = [l for l in run("show", project, a).splitlines()
+               if l.startswith("patterns") or l.startswith("  ")]
+        if pat:
+            out.append("%s — %s" % (a, "\n".join(pat)))
+    return "\n\n".join(x for x in out if x) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("iteration")
@@ -263,11 +294,11 @@ def main():
     les = lessons(it)
     if les:
         parts.append("\n---\n\n## Lessons — how the human decides (decisions.md)\n\n" + les)
-    cmap = read(os.path.join(it, "briefs", "code-map.md"))
-    if cmap:
-        parts.append("\n---\n\n## Code map (code-scout) — go straight to these files, copy these patterns\n\n" + cmap)
-    else:
-        warnings.append("no briefs/code-map.md yet — run code-scout before build (lean-delivery §6)")
+    idx = index_slice(it, chosen, warnings)
+    cmap = read(os.path.join(it, "briefs", "code-map.md"))  # an extra code-scout answer, if any
+    if idx.strip() or cmap:
+        parts.append("\n---\n\n## Code map (Code Scout index) — go straight to these files, copy these patterns\n\n"
+                     + idx + (("\n" + cmap) if cmap else ""))
     parts.append("\n---\n\n## Constitution (build sections)\n\n" + "\n".join(constitution_parts(a.kit)))
     lp = lean_parts(a.kit)
     if lp:

@@ -96,7 +96,8 @@ project docs, never code) and stop at its ✋ gate.
 6. Keep the iteration's row in `docs/product/roadmap.md` current (status and stage) after every
    gate. That table is the project's status list.
 7. Close: when the last gate has `on_approve: close` — set `status: done` in `state.yaml`, set
-   every roadmap row in `state.yaml > rows` to `done`, update the lessons in `decisions.md`
+   every roadmap row in `state.yaml > rows` to `done`, run `code-scout.py build <project>` and
+   commit the project's `.agent/index/` with the iteration, update the lessons in `decisions.md`
    (lean-delivery §5: every countered recommendation becomes or changes a lesson; commit it in
    the project repo with the iteration), commit and push, open the pull request (its title
    and body name every row), print a one-screen summary with its link — including the number
@@ -110,9 +111,12 @@ project docs, never code) and stop at its ✋ gate.
 1. Pick the next ready batch from `tasks.yaml`: every task in it `todo`, every `depends_on` of
    every task `done`, lowest batch id first. Tasks with no `batch` (older plans) → each is its
    own batch, by task id.
-1b. Once, before the first batch: start `code-scout` (Haiku · low, read-only) for the areas
-   the tasks touch and save its map to `briefs/code-map.md` (lean-delivery §6). Every brief
-   includes it.
+1b. Once, before the first batch (lean-delivery §6): run `python3 -I $KIT/scripts/code-scout.py
+   build <project>` (script, no model tokens; the first build of a project indexes it once). If
+   `code-scout.py show <project> <app>` says "patterns: none yet" for an app the tasks touch,
+   start the `code-scout` agent (Haiku · low) to fill them. Every brief then includes the
+   index slice for its tasks' files. After each batch is reviewed, run `build <project>` again
+   (only changed files).
 2. Make the brief (`make-brief.py <iteration> <batch id>`), set the batch's tasks to
    `building`, start one Builder (`build-task`) with the brief path, then one fresh QA
    (`review-task`) for the whole batch.
@@ -126,7 +130,7 @@ project docs, never code) and stop at its ✋ gate.
 
 ## Helpers
 
-- `code-scout` (cheap, read-only, can run in the background): always once before build (Build loop 1b); before the spec and plan stages when the iteration touches existing code. Pass paths — not file contents — in briefs.
+- **Code Scout** (lean-delivery §6): the index answers where-is questions — `code-scout.py show | find | for-files` yourself, or start the `code-scout` agent (Haiku, read-only, background) for patterns or a fuller map. Before spec, tech design and plan, give agents the paths it returns, never file contents. `show kit` lists the kit's skills and guidelines.
 - **Batch of rows** (`state.yaml > rows` has 2+, lean-delivery §3): every brief and gate summary names the rows; the roadmap keeps a line per row (status, stage; later rows' Notes `in batch <first id>`). A row that blocks → ask: wait, or take it out of the batch (back to `planned`) and finish the rest.
 - **Retry escalation** (`settings.retries: while_improving`): continue the same builder with qa's MUST-FIX list and the review file path; raise effort one step, or the model one step if effort is already high (Haiku → Sonnet → Opus). Keep going while each retry clears findings. Stop and ask the human (options + recommendation: amend the task, spec gap, or take over) when a retry clears nothing new, or the same finding fails twice. If the builder can no longer be reached, start a fresh one with the brief and the findings, one step up. Record the new `model`/`effort` and `attempts` in the tasks.
 - **Track** (lean-delivery §1): set at start (`state.yaml > track`). `lite` → grill one round,

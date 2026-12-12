@@ -119,9 +119,13 @@ What the kit does for you — all in `rules/lean-delivery.md`, always on with th
   `.agent/decisions.md` (recommended, chosen, accepted or countered and why); at close it
   writes lessons, and agents recommend in line with them. Only very small, reversible choices
   are taken without asking — recorded and listed at the next gate under "Decided for you".
-- **Briefs and a code map:** builder and qa read a few-KB brief (task, ACs, spec hand-off, cited
-  design sections, your decisions and lessons, the code-scout map), not whole files. Builders
-  copy existing patterns instead of exploring.
+- **Code Scout index:** a nested index — dev-os → project → app → feature → files (role,
+  symbols, routes) plus "copy this for a new endpoint / page / form" patterns — kept by
+  `scripts/code-scout.py` with no model tokens, updated only for changed files. Agents ask it
+  for one level or slice (`show`, `find`, `for-files`), never read it whole.
+- **Briefs:** builder and qa read a few-KB brief (task, ACs, spec hand-off, cited design
+  sections, your decisions and lessons, the index slice for the task's files), not whole files.
+  Builders copy existing patterns instead of exploring.
 - **Lean QA:** only changed files and the task's checks; must-fix only — SHOULD-FIX goes to
   `deferred.md`, shown at verify. Full test suite once, at verify. Mechanical tasks are batched;
   standard and risky tasks are built and reviewed alone.
